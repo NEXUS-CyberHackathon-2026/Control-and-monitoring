@@ -116,7 +116,12 @@ class EvidenceBuilder:
 
         legit = [c for c in context if c.role == "legitimate"]
         if legit:
-            parts.append("לא נספר כראיה: " + "; ".join(c.description for c in legit))
+            # gen שולח בקשות תיעדוף רגילות כל הזמן – אותו משפט פעם אחת, עם מונה
+            counts: dict[str, int] = {}
+            for c in legit:
+                counts[c.description] = counts.get(c.description, 0) + 1
+            parts.append("לא נספר כראיה: " + "; ".join(
+                d if n == 1 else f"{d} (×{n})" for d, n in counts.items()))
         others = [d for d in decision.all if d is not p and d.verdict != "normal"]
         if others:
             parts.append("בנוסף, אירוע נפרד: " + "; ".join(

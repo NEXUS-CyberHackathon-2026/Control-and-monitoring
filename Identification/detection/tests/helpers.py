@@ -48,7 +48,7 @@ def copy_config(tmp_path: Path) -> tuple[Path, Path]:
     rules = tmp_path / "rules"
     shutil.copytree(config.RULES_DIR, rules)
     baseline = tmp_path / "baseline_data.json"
-    shutil.copy(config.BASELINE_PATH, baseline)
+    shutil.copy(Path(__file__).parent / "fixtures" / "baseline_manual.json", baseline)
     return rules, baseline
 
 

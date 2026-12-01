@@ -45,3 +45,30 @@ curl -X POST http://localhost:8003/detect/analysis -H "Content-Type: application
 - למידת baseline מנתונים תקינים: `python -m services.baseline_manager learn normal_windows.json data/baseline_data.json`
 
 מדריך הבנייה המלא, שלב אחר שלב: `docs/BUILD_GUIDE.md`.
+
+## התאמה ל-Generator שלנו (gen/gen.py)
+
+ה-intake (`services/event_intake.py`) מתאים את שמות השדות ש-gen כותב בלוג ה-key=value לשמות שהמנועים קוראים.
+שם קנוני שה-Parser כבר שולח תמיד קודם.
+
+| event_type | gen | נקרא כ- |
+|---|---|---|
+| NETWORK | `src`, `dst`, `bytes` | `src_ip`, `dst_ip`, `bytes_sent` + `src_component`/`dst_component` לפי ה-IP ב-assets |
+| CONTENT_CHANGE | `old`, `new` | `old_text`, `new_text` |
+| STATUS | `stream=lag` | `status=degraded` |
+| HEALTH | `cpu` | `metric=cpu_pct`, `value` |
+| כל סוג | `actor` בתוך details | `actor` עליון |
+
+כיוון התקשורת: gen רושם תעבורה רגילה על `mgmt-01` (המקבל) עם `src`=IP של השולח, ולכן השולח נקבע לפי
+`src_component` (שדה וירטואלי `origin`), ולא לפי `component_id`.
+
+### baseline ובדיקה מול gen (בלי להריץ שרתים)
+
+```
+python -m tools.gen_replay windows normal_windows.json --minutes 120 --seed 7
+python -m services.baseline_manager learn normal_windows.json data/baseline_data.json
+python -m tools.gen_replay eval            # התרחיש המלא מול התוויות של gen
+```
+
+בדיקות היחידה משתמשות ב-baseline ידני קבוע (`tests/fixtures/baseline_manual.json`), כך שלמידה מחדש לא שוברת אותן.
+בבקרה: `DETECT_SERVICE_URL=http://localhost:8003`.

@@ -1,83 +1,483 @@
 {
   "_meta": {
-    "source": "manual_initial_values",
-    "note": "ערכי התחלה ידניים (n=0, ולכן ללא z-score). להחליף בלמידה מנתוני Generator: python -m services.baseline_manager learn normal_windows.json data/baseline_data.json",
-    "time_zone": "כל השעות ב-UTC (ישראל = UTC+2)"
+    "source": "learned",
+    "windows": 116
   },
   "defaults_by_type": {
     "mgmt_server": {
-      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 60,
+      "silence_factor": 3,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.1, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 20000, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 2, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.1,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 20000,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 2,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        }
       }
     },
     "traffic_light": {
-      "expected_report_interval_seconds": 30, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 30,
+      "silence_factor": 3,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 5000, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 5000,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 1,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        }
       }
     },
     "camera": {
-      "expected_report_interval_seconds": 30, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 30,
+      "silence_factor": 3,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 500000, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 500000,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 1,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        }
       }
     },
     "smart_sign": {
-      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 60,
+      "silence_factor": 3,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 2000, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 2000,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 1,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        }
       }
     },
     "emergency_priority": {
-      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 60,
+      "silence_factor": 3,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 1000, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 1000,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 1,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.05,
+          "std": 0.0,
+          "n": 0
+        }
       }
     },
     "parking_sensor": {
-      "expected_report_interval_seconds": 300, "silence_factor": 2, "active_hours_utc": [4, 20],
+      "expected_report_interval_seconds": 300,
+      "silence_factor": 2,
+      "active_hours_utc": [
+        4,
+        20
+      ],
       "metrics": {
-        "login_per_min": {"mean": 0.02, "std": 0.0, "n": 0},
-        "bytes_per_min": {"mean": 200, "std": 0.0, "n": 0},
-        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
-        "errors_per_min": {"mean": 0.02, "std": 0.0, "n": 0}
+        "login_per_min": {
+          "mean": 0.02,
+          "std": 0.0,
+          "n": 0
+        },
+        "bytes_per_min": {
+          "mean": 200,
+          "std": 0.0,
+          "n": 0
+        },
+        "distinct_destinations": {
+          "mean": 1,
+          "std": 0.0,
+          "n": 0
+        },
+        "errors_per_min": {
+          "mean": 0.02,
+          "std": 0.0,
+          "n": 0
+        }
       }
     }
   },
   "components": {
-    "mgmt-01": {"known_links": ["tc-01", "cam-01", "vms-01"], "known_ports": [443]},
-    "tc-01": {"known_links": ["mgmt-01", "prio-01"], "known_ports": [443],
-              "known_config_params": ["green_sec", "red_sec", "yellow_sec", "cycle_sec", "mode"]},
-    "cam-01": {"known_links": ["mgmt-01"], "known_ports": [443, 554]},
-    "vms-01": {"known_links": ["mgmt-01"], "known_ports": [443]},
-    "pk-01": {"known_links": [], "known_ports": [443]},
-    "prio-01": {"known_links": ["tc-01"], "known_ports": [443]}
+    "mgmt-01": {
+      "known_links": [
+        "mgmt-01"
+      ],
+      "known_ports": [
+        443
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 19.4345,
+          "std": 2.041,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 5.6948,
+          "std": 1.0585,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 1.9241,
+          "std": 0.6719,
+          "n": 116
+        },
+        "bytes_per_min": {
+          "mean": 12877.2293,
+          "std": 1891.6137,
+          "n": 116
+        },
+        "distinct_destinations": {
+          "mean": 1.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "LOGIN",
+        "NETWORK"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 10.21,
+      "silence_factor": 10
+    },
+    "tc-01": {
+      "known_links": [
+        "mgmt-01",
+        "prio-01"
+      ],
+      "known_ports": [
+        443
+      ],
+      "known_config_params": [
+        "green_sec",
+        "red_sec",
+        "yellow_sec",
+        "cycle_sec",
+        "mode"
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 72.0103,
+          "std": 1.2506,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 65.981,
+          "std": 0.8878,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "POLICE_REPORT",
+        "PRIORITY_REQUEST",
+        "STATUS",
+        "TRAFFIC_ALERT"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 1.0,
+      "silence_factor": 3
+    },
+    "cam-01": {
+      "known_links": [
+        "mgmt-01"
+      ],
+      "known_ports": [
+        443,
+        554
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 24.0983,
+          "std": 1.5793,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 24.0983,
+          "std": 1.5793,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "STATUS"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 2.48,
+      "silence_factor": 11
+    },
+    "vms-01": {
+      "known_links": [
+        "mgmt-01"
+      ],
+      "known_ports": [
+        443
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 18.6328,
+          "std": 1.8268,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 18.6328,
+          "std": 1.8268,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "STATUS"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 3.2,
+      "silence_factor": 11
+    },
+    "pk-01": {
+      "known_links": [],
+      "known_ports": [
+        443
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 24.6034,
+          "std": 1.8892,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 24.6034,
+          "std": 1.8892,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "STATUS"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 2.43,
+      "silence_factor": 12
+    },
+    "prio-01": {
+      "known_links": [
+        "tc-01"
+      ],
+      "known_ports": [
+        443
+      ],
+      "metrics": {
+        "events_per_min": {
+          "mean": 12.1397,
+          "std": 1.3486,
+          "n": 116
+        },
+        "reports_per_min": {
+          "mean": 12.1397,
+          "std": 1.3486,
+          "n": 116
+        },
+        "login_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        },
+        "errors_per_min": {
+          "mean": 0.0,
+          "std": 0.0,
+          "n": 116
+        }
+      },
+      "known_event_types": [
+        "HEALTH",
+        "STATUS"
+      ],
+      "observed_hours_utc": [
+        10,
+        12
+      ],
+      "expected_report_interval_seconds": 4.89,
+      "silence_factor": 12
+    }
   },
   "sensor_ranges": {
-    "occupancy": [0, 1],
-    "temperature_c": [-20, 70],
-    "cpu_pct": [0, 95]
+    "occupancy": [
+      0,
+      1
+    ],
+    "temperature_c": [
+      -20,
+      70
+    ],
+    "cpu_pct": [
+      0,
+      95
+    ]
   },
   "config_ranges": {
-    "green_sec": [10, 120],
-    "red_sec": [10, 180],
-    "yellow_sec": [3, 6],
-    "cycle_sec": [40, 240]
+    "green_sec": [
+      10,
+      120
+    ],
+    "red_sec": [
+      10,
+      180
+    ],
+    "yellow_sec": [
+      3,
+      6
+    ],
+    "cycle_sec": [
+      40,
+      240
+    ]
   }
 }

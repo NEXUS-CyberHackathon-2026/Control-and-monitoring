@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import math
 import statistics
 import sys
 from collections import defaultdict
@@ -157,6 +158,7 @@ def learn_baseline(windows: list[dict], graph, base: dict | None = None) -> dict
     samples: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
     known: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
     hours: dict[str, list[int]] = defaultdict(list)
+    gaps: dict[str, list[float]] = defaultdict(list)   # מרווחים בין דיווחי STATUS/HEALTH
 
     for window in windows:
         start, end = parse_utc(window["window_start"]), parse_utc(window["window_end"])
@@ -169,10 +171,15 @@ def learn_baseline(windows: list[dict], graph, base: dict | None = None) -> dict
                 value = metrics.get(cid, {}).get(name, default)
                 if value is not None:
                     samples[cid][name].append(value)
+        last_report: dict[str, object] = {}
         for e in events:
             cid = e.component_id
             if not cid:
                 continue
+            if e.event_type in ("STATUS", "HEALTH"):
+                if cid in last_report:
+                    gaps[cid].append((e.time - last_report[cid]).total_seconds())
+                last_report[cid] = e.time
             known[cid]["known_event_types"].add(e.event_type)
             hours[cid].append(e.time.hour)
             if e.event_type == "NETWORK":
@@ -197,6 +204,12 @@ def learn_baseline(windows: list[dict], graph, base: dict | None = None) -> dict
             comp[key] = sorted(values)
         if hours[cid]:
             comp["observed_hours_utc"] = [min(hours[cid]), max(hours[cid]) + 1]
+        if len(gaps[cid]) >= 10:
+            # קצב דיווח צפוי = מרווח ממוצע. סף שתיקה = פי 1.5 מהמרווח הארוך ביותר שנצפה בפעילות תקינה,
+            # כדי שמרווח אקראי רגיל לא ייחשב "רכיב שותק"
+            mean_gap = max(statistics.fmean(gaps[cid]), 1.0)
+            comp["expected_report_interval_seconds"] = round(mean_gap, 2)
+            comp["silence_factor"] = max(3, math.ceil(1.5 * max(gaps[cid]) / mean_gap))
     result["_meta"] = {"source": "learned", "windows": len(windows)}
     return result
 

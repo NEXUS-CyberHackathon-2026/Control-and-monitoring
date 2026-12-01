@@ -44,7 +44,13 @@ class Event:
     details: dict[str, Any] = field(default_factory=dict)
 
     def get(self, path: str):
-        """מחזיר ערך לפי נתיב: 'component_id' או 'details.user'. שדה חסר → None."""
+        """מחזיר ערך לפי נתיב: 'component_id' או 'details.user'. שדה חסר → None.
+
+        'origin' = מי יזם את האירוע: details.src_component, אחרת component_id, אחרת actor.
+        """
+        if path == "origin":
+            src = self.details.get("src_component")
+            return (src if isinstance(src, str) and src else None) or self.component_id or self.actor
         if path.startswith("details."):
             return self.details.get(path[len("details."):])
         if path in ("event_id", "source", "component_id", "event_type", "actor", "time"):

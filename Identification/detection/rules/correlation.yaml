@@ -42,7 +42,9 @@ rules:
     steps:
       - rule: login_after_failures
       - match: {event_type: NETWORK}
-    link: {component_id: [component_id, actor]}
+    # origin = מי שלח (src_component לפי src_ip, אחרת component_id/actor).
+    # gen רושם תעבורה רגילה על mgmt-01 כמקבל – היא לא נחשבת "תקשורת מהרכיב שנפרץ"
+    link: {component_id: [origin, actor]}
     max_gap_seconds: 600
     finding_kind: attack_indicator
     category: communication_after_compromise

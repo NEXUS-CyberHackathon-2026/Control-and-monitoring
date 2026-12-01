@@ -86,6 +86,41 @@ def _validate(raw, index: int) -> tuple[Event | None, str | None, bool]:
     return event, None, assumed
 
 
+# שמות שדות כפי שה-Generator שלנו (gen/gen.py) כותב אותם בלוג ה-key=value, והשם שהמנועים מצפים לו.
+# ממלאים רק שדה חסר: אם ה-Parser כבר שולח את השם הקנוני – הוא קובע.
+_DETAIL_ALIASES = {
+    "NETWORK": {"src": "src_ip", "dst": "dst_ip", "bytes": "bytes_sent"},
+    "CONTENT_CHANGE": {"old": "old_text", "new": "new_text"},
+    "PRIORITY_REQUEST": {"ambulance_id": "vehicle_id", "result": "request_status"},
+}
+# gen מדווח על תקלת וידאו ב-STATUS כ-stream=lag, בלי שדה status
+_STREAM_STATUS = {"lag": "degraded", "degraded": "degraded", "down": "down", "offline": "down"}
+
+
+def _normalize(event: Event, graph) -> None:
+    """מתאים אירוע מהפורמט של gen+parser לשמות שהמנועים קוראים. משנה את האירוע במקום."""
+    d = event.details
+    # actor=mgmt-01 בלוג הגולמי: אם ה-Parser השאיר אותו ב-details – מעלים לשדה העליון
+    if event.actor is None and isinstance(d.get("actor"), str) and d["actor"]:
+        event.actor = d["actor"]
+    for old, new in _DETAIL_ALIASES.get(event.event_type, {}).items():
+        if old in d and d.get(new) is None:
+            d[new] = d[old]
+    if event.event_type == "NETWORK":
+        # כיוון התקשורת לפי IP: gen רושם את האירוע על הרכיב המקבל (mgmt-01) עם src=IP של השולח
+        for ip_key, comp_key in (("src_ip", "src_component"), ("dst_ip", "dst_component")):
+            if d.get(comp_key) is None and isinstance(d.get(ip_key), str):
+                comp = graph.component_by_ip(d[ip_key])
+                if comp:
+                    d[comp_key] = comp
+    if event.event_type == "HEALTH" and d.get("metric") is None and "cpu" in d:
+        d["metric"], d["value"] = "cpu_pct", d["cpu"]
+    if event.event_type in ("STATUS", "HEALTH") and d.get("status") is None:
+        mapped = _STREAM_STATUS.get(str(d.get("stream", "")).lower())
+        if mapped:
+            d["status"] = mapped
+
+
 def prepare(window_start: datetime, window_end: datetime, raw_events: list,
             graph, known_event_types: set[str], known_sources: set[str]) -> tuple[list[Event], IntakeReport]:
     """מכין את האירועים לניתוח. window_start/window_end כבר UTC."""
@@ -100,6 +135,7 @@ def prepare(window_start: datetime, window_end: datetime, raw_events: list,
             report.rejected.append({"index": index, "event_id": event_id, "reason": reason})
             continue
         report.assumed_utc += int(assumed)
+        _normalize(event, graph)
 
         if event.event_id in by_id:                      # כפילות: שומרים את הראשון
             report.duplicates.append(event.event_id)

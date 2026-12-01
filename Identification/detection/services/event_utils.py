@@ -26,8 +26,8 @@ def lower_str(value) -> str | None:
 
 
 def source_of(event) -> str | None:
-    """מי יזם את התקשורת: הרכיב של האירוע, ואם אין – ה-actor."""
-    return event.component_id or event.actor
+    """מי יזם את התקשורת: src_component (ממופה מ-src_ip), אחרת הרכיב של האירוע, ואם אין – ה-actor."""
+    return event.get("origin")
 
 
 def destination_of(event, graph) -> str | None:
