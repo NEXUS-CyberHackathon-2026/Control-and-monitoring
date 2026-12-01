@@ -1,0 +1,25 @@
+{
+  "incident_id": "inc-001",
+  "overall": "recovering",
+  "progress_pct": 50,
+  "services": [
+    {
+      "service": "emergency_priority",
+      "status": "ok",
+      "priority": 1,
+      "next_step": "לוודא שהתיעדוף ממשיך לעבוד"
+    },
+    {
+      "service": "traffic_flow",
+      "status": "degraded",
+      "priority": 2,
+      "next_step": "restore_config ל-tc-01 מגיבוי"
+    },
+    {
+      "service": "road_info",
+      "status": "degraded",
+      "priority": 3,
+      "next_step": "ניקוי תוכן מזויף מ-vms-01"
+    }
+  ]
+}

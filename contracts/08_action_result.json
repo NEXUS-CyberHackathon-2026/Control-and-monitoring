@@ -1,0 +1,6 @@
+{
+  "action_id": "act-1",
+  "applied": true,
+  "target": "mgmt-01",
+  "new_status": "isolated"
+}

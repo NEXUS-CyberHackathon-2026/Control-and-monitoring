@@ -1,0 +1,16 @@
+{
+  "detection_id": "det-007",
+  "verdict": "attack",
+  "confidence": 0.85,
+  "components": [
+    "mgmt-01",
+    "tc-01",
+    "vms-01"
+  ],
+  "evidence": [
+    "evt-000118",
+    "evt-000121",
+    "evt-000123"
+  ],
+  "reason": "התחברות אחרי 5 כישלונות, ואחריה שינויים מ-mgmt-01 בשני רכיבים"
+}

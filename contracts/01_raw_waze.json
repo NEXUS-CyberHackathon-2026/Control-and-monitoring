@@ -1,0 +1,10 @@
+{
+  "source": "waze",
+  "received_at": "2026-12-01T10:08:30Z",
+  "raw": {
+    "alert_type": "JAM",
+    "street": "הרצל",
+    "level": 4,
+    "reports": 12
+  }
+}
