@@ -1,0 +1,20 @@
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    parser_service_url: str | None = None
+    detect_service_url: str | None = None
+    investigate_service_url: str | None = None
+    contain_service_url: str | None = None
+    recover_service_url: str | None = None
+    service_timeout_seconds: float = Field(default=5.0, gt=0)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
