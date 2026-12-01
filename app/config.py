@@ -12,7 +12,11 @@ class Settings(BaseSettings):
     investigate_service_url: str | None = None
     contain_service_url: str | None = None
     recover_service_url: str | None = None
+    generator_service_url: str | None = None
     service_timeout_seconds: float = Field(default=5.0, gt=0)
+    assets_file: str = "assets.json"
+    detection_window_minutes: int = Field(default=5, gt=0)
+    recovery_attempt_limit: int = Field(default=3, gt=0)
 
 
 @lru_cache

@@ -4,7 +4,7 @@ from fastapi import WebSocket, WebSocketDisconnect
 from app.api.endpoints.approve import router as approve_router
 from app.api.endpoints.health import router as health_router
 from app.api.endpoints.incidents import router as incidents_router
-from app.api.endpoints.ingest import router as events_router
+from app.api.endpoints.events import router as events_router
 
 api_router = APIRouter()
 api_router.include_router(health_router, tags=["health"])

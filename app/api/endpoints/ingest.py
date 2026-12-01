@@ -1,30 +1,29 @@
-from uuid import UUID
-
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import get_event_service
-from app.models.event import EventCreate, EventRecord
-from app.services.event_service import EventService
+from app.api.dependencies import get_orchestration_service
+from app.clients.base_client import ServiceIntegrationError
+from app.models.contracts import RawRecord
+from app.services.orchestration_service import OrchestrationService
 
 router = APIRouter()
 
 
-@router.post("", response_model=EventRecord, status_code=status.HTTP_201_CREATED)
-async def ingest_event(
-    event: EventCreate,
-    service: EventService = Depends(get_event_service),
-) -> EventRecord:
-    return await service.ingest(event)
-
-
-@router.get("", response_model=list[EventRecord])
-def list_events(service: EventService = Depends(get_event_service)) -> list[EventRecord]:
-    return service.list_events()
-
-
-@router.get("/{event_id}", response_model=EventRecord)
-def get_event(event_id: UUID, service: EventService = Depends(get_event_service)) -> EventRecord:
-    event = service.get_event(event_id)
-    if event is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
-    return event
+@router.post("/ingest")
+async def ingest(
+    records: RawRecord | list[RawRecord],
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> dict[str, str]:
+    batch = records if isinstance(records, list) else [records]
+    if not batch:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="At least one raw record is required",
+        )
+    try:
+        for record in batch:
+            await service.ingest(record)
+    except ServiceIntegrationError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    return {"status": "ok"}

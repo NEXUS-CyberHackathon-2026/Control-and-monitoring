@@ -2,6 +2,7 @@ from dataclasses import dataclass
 
 from app.clients.contain_client import ContainClient
 from app.clients.detect_client import DetectClient
+from app.clients.generator_client import GeneratorClient
 from app.clients.investigate_client import InvestigateClient
 from app.clients.parser_client import ParserClient
 from app.clients.recover_client import RecoverClient
@@ -15,6 +16,7 @@ class ServiceClients:
     investigate: InvestigateClient
     contain: ContainClient
     recover: RecoverClient
+    generator: GeneratorClient
 
 
 def create_clients(settings: Settings | None = None) -> ServiceClients:
@@ -26,4 +28,5 @@ def create_clients(settings: Settings | None = None) -> ServiceClients:
         investigate=InvestigateClient(configuration.investigate_service_url, timeout),
         contain=ContainClient(configuration.contain_service_url, timeout),
         recover=RecoverClient(configuration.recover_service_url, timeout),
+        generator=GeneratorClient(configuration.generator_service_url, timeout),
     )

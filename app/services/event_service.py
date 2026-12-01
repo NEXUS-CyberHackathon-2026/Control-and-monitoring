@@ -13,7 +13,14 @@ class EventService:
     async def ingest(self, event: EventCreate) -> EventRecord:
         record = EventRecord(id=uuid4(), **event.model_dump())
         self.store.save_event(record)
-        await self.connections.broadcast({"type": "event.ingested", "data": record.model_dump(mode="json")})
+        await self.connections.broadcast(
+            {
+                "type": "event",
+                "incident_id": None,
+                "time": record.occurred_at.isoformat(),
+                "data": record.model_dump(mode="json"),
+            }
+        )
         return record
 
     def get_event(self, event_id: UUID) -> EventRecord | None:

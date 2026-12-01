@@ -51,7 +51,8 @@ def test_websocket_receives_ingested_event() -> None:
             notification = websocket.receive_json()
 
     assert response.status_code == 201
-    assert notification["type"] == "event.ingested"
+    assert notification["type"] == "event"
+    assert notification["incident_id"] is None
     assert notification["data"]["id"] == response.json()["id"]
 
 

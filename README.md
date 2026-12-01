@@ -1,6 +1,6 @@
 # Control and Monitoring
 
-A FastAPI service for collecting events, tracking incidents, and recording human approval decisions for response actions.
+FastAPI orchestration service for the NEXUS microservices. It ingests raw records, coordinates parsing and detection, routes attacks to investigation and containment, routes faults to recovery, and broadcasts status updates to the UI.
 
 ## Run locally
 
@@ -9,38 +9,46 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
+```
+
+Set the downstream service URLs in `.env`, then start the control service:
+
+```powershell
 uvicorn app.main:app --reload
 ```
 
-The API is available under `/api/v1`; interactive OpenAPI documentation is at `/docs`.
+Interactive OpenAPI documentation is available at `/docs`.
 
-## API overview
+## Orchestration API
 
-- `GET /api/v1/health` — liveness check.
-- `POST /api/v1/events` — ingest an event (`source`, optional `occurred_at`, and `payload`).
-- `GET /api/v1/events` and `GET /api/v1/events/{event_id}` — retrieve ingested events.
-- `POST /api/v1/incidents` — create an incident and optionally link existing event IDs.
-- `GET /api/v1/incidents` and `GET /api/v1/incidents/{incident_id}` — retrieve incidents.
-- `POST /api/v1/approvals` — request human review for a `contain` or `recover` action.
-- `PATCH /api/v1/approvals/{approval_id}` — record an `approved` or `rejected` decision and reviewer.
-- `WS /api/v1/ws` — receive `event.ingested` notifications.
+- `GET /health` — control-service health check.
+- `POST /ingest` — ingest one raw record or a batch. Each record contains `source`, timezone-aware `received_at`, and `raw`.
+- `GET /incidents` and `GET /incidents/{incident_id}` — inspect active and completed incidents.
+- `POST /approve` — approve a containment option with `incident_id`, `option_id`, and `approved_by`. No generator action is sent before explicit approval.
+- `POST /recover` — retry recovery for an incident using `incident_id`.
+- `WS /ws` — receive event, detection, incident, investigation, options, action, recovery, and component-status updates in the `{type, incident_id, time, data}` envelope.
 
-For example, an event request body:
+Supported `source` values are `city_system`, `police`, `mda`, and `waze`. Batch requests are JSON arrays of records using the same shape:
 
 ```json
 {
-  "source": "sensor-1",
-  "payload": {
-    "message": "Example event"
+  "source": "city_system",
+  "received_at": "2026-01-15T10:00:00Z",
+  "raw": {
+    "message": "Example raw record"
   }
 }
 ```
 
-## Service integrations and operational notes
+## Downstream services
 
-The parser, detection, investigation, containment, and recovery HTTP clients are available under `app/clients`. Configure their base URLs and `SERVICE_TIMEOUT_SECONDS` using the variables in `.env.example`; `create_clients()` builds clients from those settings. The clients fail explicitly when unconfigured or when a downstream call fails. The current API does not automatically invoke those services or execute containment/recovery; approval records are workflow/audit data only.
+Configure `PARSER_SERVICE_URL`, `DETECT_SERVICE_URL`, `INVESTIGATE_SERVICE_URL`, `CONTAIN_SERVICE_URL`, `RECOVER_SERVICE_URL`, and `GENERATOR_SERVICE_URL` in `.env`. The control service calls the documented service paths; `SERVICE_TIMEOUT_SECONDS` sets the HTTP timeout. `ASSETS_FILE`, `DETECTION_WINDOW_MINUTES`, and `RECOVERY_ATTEMPT_LIMIT` configure component metadata and orchestration behavior. Missing URLs and invalid downstream responses fail explicitly.
 
-The initial state manager is process-local and in-memory. Data is lost when the process restarts and is not shared across workers; use a durable database before production deployment. Add authentication, authorization, transport security, and audit retention before exposing the API beyond a trusted development environment.
+`POST /api/v1/events`, `/api/v1/incidents`, and `/api/v1/approvals` remain available for the original control-and-monitoring API.
+
+## Operational notes
+
+State is currently process-local and in-memory; it is lost on restart and is not shared across workers. Use a durable database and shared state before production deployment. Add authentication, authorization, transport security, and audit retention before exposing the API beyond a trusted development environment.
 
 ## Tests
 
