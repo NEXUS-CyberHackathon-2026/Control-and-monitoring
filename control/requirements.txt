@@ -5,3 +5,4 @@ uvicorn[standard]>=0.29,<1.0
 
 # Test dependencies
 pytest>=8.0,<9.0
+pika==1.5.0
