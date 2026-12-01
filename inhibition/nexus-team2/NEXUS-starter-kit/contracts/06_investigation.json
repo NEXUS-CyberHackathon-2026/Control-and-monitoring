@@ -1,0 +1,27 @@
+{
+  "incident_id": "inc-001",
+  "attack_type": "compromised_admin_account",
+  "entry_point": "mgmt-01",
+  "affected_components": [
+    "tc-01",
+    "vms-01"
+  ],
+  "affected_services": [
+    "traffic_flow",
+    "road_info"
+  ],
+  "severity": "high",
+  "timeline": [
+    {
+      "time": "2026-12-01T10:05:00Z",
+      "event_id": "evt-000118",
+      "what": "התחברות חשודה ל-mgmt-01"
+    },
+    {
+      "time": "2026-12-01T10:07:01Z",
+      "event_id": "evt-000123",
+      "what": "שינוי תזמון ב-tc-01"
+    }
+  ],
+  "summary": "תוקף השתלט על חשבון ניהול ושינה הגדרות ברמזור ובשלט"
+}

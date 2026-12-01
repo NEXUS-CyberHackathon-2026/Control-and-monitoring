@@ -1,0 +1,7 @@
+{
+  "incident_id": "inc-001",
+  "finding_id": "f-1",
+  "component_id": "mgmt-01",
+  "finding": "נקודת כניסה: התחברות מ-IP חיצוני לחשבון admin",
+  "is_final": false
+}

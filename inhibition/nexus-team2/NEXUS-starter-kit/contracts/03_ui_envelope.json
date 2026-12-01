@@ -1,0 +1,18 @@
+{
+  "type": "event",
+  "incident_id": null,
+  "time": "2026-12-01T10:07:01Z",
+  "data": {
+    "event_id": "evt-000123",
+    "time": "2026-12-01T10:07:01Z",
+    "source": "city_system",
+    "component_id": "tc-01",
+    "event_type": "CONFIG_CHANGE",
+    "actor": "mgmt-01",
+    "details": {
+      "param": "green_sec",
+      "old": 30,
+      "new": 2
+    }
+  }
+}

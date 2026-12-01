@@ -1,0 +1,9 @@
+{
+  "type": "component_status",
+  "incident_id": null,
+  "time": "2026-12-01T10:09:00Z",
+  "data": {
+    "component_id": "tc-01",
+    "status": "degraded"
+  }
+}
