@@ -1,0 +1,828 @@
+
+/* ==============================
+   NEXUS - Dashboard
+   ============================== */
+
+* {
+    box-sizing: border-box;
+}
+
+.dashboard {
+    width: 100%;
+    min-height: 100vh;
+    background: #0a1422;
+    color: #e2e8f0;
+}
+
+/* Header */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 24px;
+    background: #101e30;
+    border-bottom: 1px solid #233b52;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: #38bdf8;
+}
+
+.brand p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #102c40;
+    border-radius: 6px;
+    color: #38bdf8;
+    font-size: 13px;
+}
+
+/* Main content */
+
+.dashboard-content {
+    width: 100%;
+    padding: 16px 24px;
+}
+
+.dashboard-content > h2 {
+    font-size: 19px;
+    margin: 0 0 5px;
+}
+
+.dashboard-content > p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0 0 12px;
+}
+
+/* ==============================
+   Live monitors
+   ============================== */
+
+.monitors-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.monitor-card {
+    min-width: 0;
+    background: #112235;
+    border: 1px solid #29415a;
+    border-radius: 9px;
+    padding: 10px 12px;
+    overflow: hidden;
+}
+
+.monitor-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.monitor-card h3 {
+    font-size: 13px;
+    margin: 0 0 3px;
+}
+
+.monitor-card p {
+    font-size: 11px;
+    margin: 3px 0;
+    color: #94a3b8;
+}
+
+.monitor-card svg {
+    max-width: 100%;
+}
+
+.monitor-chart {
+    width: 100%;
+    height: 65px;
+    margin: 6px 0;
+}
+
+.monitor-card .recharts-responsive-container {
+    height: 65px !important;
+}
+
+.monitor-footer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+/* ==============================
+   Active incidents
+   ============================== */
+
+.incidents-section {
+    margin-top: 18px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.incident-count {
+    background: #482330;
+    color: #f87171;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.incidents-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.incident-card {
+    min-width: 0;
+    background: #101f32;
+    border: 1px solid #653642;
+    border-right: 4px solid #ef4444;
+    border-radius: 12px;
+    padding: 14px;
+}
+
+.incident-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #29415a;
+}
+
+.incident-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #f87171;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.incident-id {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Two columns inside the incident */
+
+.incident-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    margin-top: 12px;
+    align-items: start;
+}
+
+.incident-layout.single-column {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.incident-information {
+    min-width: 0;
+}
+
+.incident-title {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.incident-summary {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+}
+
+/* Incident metrics */
+
+.incident-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.incident-metric {
+    background: #0b1929;
+    border: 1px solid #233b52;
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+}
+
+.incident-metric span {
+    display: block;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.incident-metric strong {
+    font-size: 20px;
+}
+
+.severity-value {
+    color: #f87171;
+}
+
+/* Current investigation stage */
+
+.incident-stage {
+    background: #102c40;
+    border: 1px solid #254c65;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.stage-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #38bdf8;
+    font-size: 14px;
+}
+
+.incident-stage p {
+    font-size: 12px;
+    margin: 6px 0 0;
+    line-height: 1.5;
+}
+
+.incident-entry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.affected-components h4 {
+    font-size: 14px;
+    margin: 12px 0 7px;
+}
+
+.component-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.component-tag {
+    background: #392331;
+    color: #fca5a5;
+    border: 1px solid #653642;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+/* ==============================
+   Containment recommendations
+   ============================== */
+
+.containment-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding-right: 20px;
+    border-right: 1px solid #29415a;
+}
+
+.containment-section h4 {
+    font-size: 15px;
+    margin: 0;
+}
+
+.containment-option {
+    background: #0b1929;
+    border: 1px solid #29415a;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 0;
+}
+
+.recommended-option {
+    background: #102b2c;
+    border-color: #286052;
+}
+
+.option-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.recommended-option .option-header {
+    color: #4ade80;
+}
+
+.risk-label {
+    margin-right: auto;
+    font-size: 12px;
+}
+
+.risk-low {
+    color: #4ade80;
+}
+
+.risk-medium {
+    color: #fbbf24;
+}
+
+.risk-high {
+    color: #f87171;
+}
+
+.recommended-label {
+    display: inline-block;
+    margin-top: 6px;
+    color: #4ade80;
+    font-size: 12px;
+}
+
+.containment-option p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 8px 0;
+}
+
+.option-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* ==============================
+   Responsive layout
+   ============================== */
+
+@media (max-width: 1000px) {
+
+    .monitors-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .incident-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .containment-section {
+        padding-right: 0;
+        padding-top: 12px;
+        border-right: none;
+        border-top: 1px solid #29415a;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .monitors-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-content {
+        padding: 12px;
+    }
+
+    .dashboard-header {
+        padding: 10px 12px;
+    }
+}
+
+/* Compact mode for shorter desktop screens */
+
+@media (min-width: 1001px) and (max-height: 800px) {
+
+    .dashboard-header {
+        padding: 7px 24px;
+    }
+
+    .dashboard-content {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .monitor-card {
+        padding: 8px 10px;
+    }
+
+    .monitor-chart {
+        height: 50px;
+    }
+
+    .monitor-card .recharts-responsive-container {
+        height: 50px !important;
+    }
+
+    .incidents-section {
+        margin-top: 12px;
+    }
+
+    .incident-card {
+        padding: 10px 14px;
+    }
+
+    .containment-option {
+        padding: 9px;
+    }
+}
+
+/* ==============================
+   Monitor security status
+   ============================== */
+
+.monitor-card {
+    --monitor-color: #38bdf8;
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.monitor-card.monitor-entry {
+    --monitor-color: #fbbf24;
+    border-color: #fbbf24;
+    background: linear-gradient(
+        145deg, #28251c, #112031
+    );
+}
+
+.monitor-card.monitor-affected {
+    --monitor-color: #f87171;
+    border-color: #f87171;
+    background: linear-gradient(
+        145deg, #301d29, #112031
+    );
+}
+
+.monitor-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: var(--monitor-color);
+    box-shadow: 0 0 8px var(--monitor-color);
+}
+
+/* ================= CITY MAP ================= */
+
+.city-map-card {
+    background: #101f32;
+    border: 1px solid #29415a;
+    border-radius: 12px;
+    padding: 12px;
+    margin-top: 18px;
+    min-width: 0;
+}
+
+.city-map-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #38bdf8;
+    margin-bottom: 12px;
+}
+
+.city-map-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.city-map-card .leaflet-container {
+    height: 350px !important;
+    width: 100%;
+    border-radius: 8px;
+    direction: ltr;
+}
+
+
+/* ============ DASHBOARD BOTTOM LAYOUT ============ */
+
+.dashboard-bottom {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    margin-top: 18px;
+    align-items: start;
+    direction: ltr;
+}
+
+.dashboard-bottom .city-map-card {
+    margin-top: 0;
+    direction: rtl;
+    min-width: 0;
+}
+
+.dashboard-bottom .incidents-section {
+    margin-top: 0;
+    direction: rtl;
+    min-width: 0;
+}
+
+.dashboard-bottom .incident-layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.dashboard-bottom .containment-section {
+    padding-right: 0;
+    padding-top: 12px;
+    border-right: none;
+    border-top: 1px solid #29415a;
+}
+
+.dashboard-bottom .city-map-card .leaflet-container {
+    height: 380px !important;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+    .dashboard-bottom {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ============ COMPACT INCIDENT CARD ============ */
+
+.compact-incident {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.compact-incident .incident-title {
+    font-size: 17px;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.compact-incident .incident-summary {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+    color: #cbd5e1;
+}
+
+/* חומרה, ודאות ושלב */
+
+.compact-metrics {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    padding: 8px;
+    background: #0c1929;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.compact-severity {
+    color: #94a3b8;
+}
+
+.compact-severity.severity-critical,
+.compact-severity.severity-high {
+    color: #f87171;
+}
+
+.compact-severity.severity-medium {
+    color: #fbbf24;
+}
+
+.compact-severity.severity-low {
+    color: #4ade80;
+}
+
+.compact-stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #38bdf8;
+}
+
+/* נקודת חדירה */
+
+.compact-entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.compact-entry strong {
+    color: #fbbf24;
+}
+
+/* רכיבים שנפגעו */
+
+.compact-affected {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.compact-incident .component-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.compact-incident .component-tag {
+    font-size: 11px;
+    padding: 3px 7px;
+}
+
+/* חלופות בלימה */
+
+.compact-containment {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    border-top: 1px solid #29415a;
+    padding-top: 8px;
+}
+
+.compact-containment h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.compact-incident .containment-option {
+    padding: 8px 10px;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.compact-incident .option-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.compact-incident .recommended-label {
+    font-size: 10px;
+    margin: 0;
+    padding: 2px 6px;
+}
+
+.compact-option-metrics {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.compact-incident .risk-label {
+    font-size: 11px;
+}
+
+.compact-service-impact {
+    font-size: 11px;
+    line-height: 1.4;
+    color: #94a3b8;
+}
+
+/* פרטים שנפתחים בלחיצה */
+
+.option-expand {
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.option-expand summary {
+    cursor: pointer;
+    color: #38bdf8;
+}
+
+.compact-incident .option-expand p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+    color: #cbd5e1;
+}
+
+
+/* ============ MAP ASSETS ============ */
+
+/* תווית מזהה הרכיב */
+
+.asset-map-label.leaflet-tooltip {
+    background: #0a1422;
+    color: #e2e8f0;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11px;
+    font-weight: bold;
+    box-shadow: none;
+}
+
+.asset-map-label.leaflet-tooltip::before {
+    display: none;
+}
+
+/* חלונית מידע בלחיצה */
+
+.city-map-card .leaflet-popup-content-wrapper,
+.city-map-card .leaflet-popup-tip {
+    background: #101f32;
+    color: #e2e8f0;
+}
+
+.asset-map-popup {
+    min-width: 130px;
+    font-family: Arial, sans-serif;
+}
+
+.asset-map-popup h3 {
+    margin: 0 0 8px;
+    font-size: 15px;
+}
+
+.asset-map-popup p {
+    margin: 4px 0;
+    font-size: 12px;
+    color: #cbd5e1;
+}
+
+.asset-map-popup strong {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+/* מקרא צבעים */
+
+.map-legend {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    padding-top: 10px;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.map-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.map-legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
