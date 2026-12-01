@@ -1,0 +1,12 @@
+.venv
+.venv312
+venv
+__pycache__
+**/__pycache__
+.pytest_cache
+.idea
+.vscode
+.git
+.env
+.env.*
+*.log
