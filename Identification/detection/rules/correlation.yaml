@@ -1,0 +1,112 @@
+# חוקי הקורלציה. הוספת חוק חדש = הוספת בלוק כאן, בלי שינוי קוד.
+#
+# סוגים (type):
+#   single      – כל אירוע שמתאים ל-match
+#   threshold   – לפחות threshold אירועים בתוך window_seconds, לכל קבוצת group_by
+#   aggregation – לפחות threshold ערכים שונים של distinct בתוך window_seconds
+#   sequence    – שלב אחרי שלב. שלב ראשון יכול להפנות לחוק אחר (rule:) – כך חוקים משתפים מידע
+# match: שדה → ערך או רשימת ערכים. שדות details נכתבים details.user
+# link (ב-sequence): שדה בשלב הקודם → אחד השדות בשלב הבא חייב להיות שווה לו
+# same_if_present: אם השדה קיים בשני השלבים – חייב להיות זהה
+
+rules:
+  - rule_id: brute_force
+    type: threshold
+    description: ניחוש סיסמאות – הרבה כישלונות התחברות
+    match: {event_type: LOGIN_FAILED}
+    group_by: [component_id, details.user]
+    threshold: 5
+    window_seconds: 300
+    finding_kind: suspicious
+    category: brute_force
+    weight: 0.4
+    explanation: "{count} ניסיונות התחברות כושלים ל-{component} בתוך {window} שניות"
+
+  - rule_id: login_after_failures
+    type: sequence
+    description: התחברות מוצלחת מיד אחרי ניחוש סיסמאות
+    steps:
+      - rule: brute_force
+      - match: {event_type: LOGIN}
+    link: {component_id: [component_id]}
+    same_if_present: [details.user]
+    max_gap_seconds: 600
+    finding_kind: attack_indicator
+    category: suspicious_login
+    weight: 0.6
+    explanation: "התחברות מוצלחת ל-{component} אחרי {count_prev} כישלונות"
+
+  - rule_id: communication_after_suspicious_login
+    type: sequence
+    description: רכיב שנפרץ מתחיל לתקשר עם רכיבים אחרים
+    steps:
+      - rule: login_after_failures
+      - match: {event_type: NETWORK}
+    link: {component_id: [component_id, actor]}
+    max_gap_seconds: 600
+    finding_kind: attack_indicator
+    category: communication_after_compromise
+    weight: 0.5
+    explanation: "אחרי ההתחברות החשודה, {actor} תקשר עם {targets}"
+
+  - rule_id: privileged_action_after_suspicious_login
+    type: sequence
+    description: שינוי הגדרות/תוכן מרכיב שההתחברות אליו חשודה
+    steps:
+      - rule: login_after_failures
+      - match: {event_type: [CONFIG_CHANGE, CONTENT_CHANGE]}
+    link: {component_id: [actor, component_id]}
+    max_gap_seconds: 600
+    finding_kind: attack_indicator
+    category: privileged_action_after_compromise
+    weight: 0.7
+    explanation: "אחרי ההתחברות החשודה, {actor} ביצע שינויים ב-{targets}"
+
+  - rule_id: actor_multi_component_changes
+    type: aggregation
+    description: אותו actor משנה כמה רכיבים בזמן קצר
+    match: {event_type: [CONFIG_CHANGE, CONTENT_CHANGE]}
+    group_by: [actor]
+    distinct: component_id
+    threshold: 2
+    window_seconds: 300
+    finding_kind: suspicious
+    category: multi_component_changes
+    weight: 0.35
+    explanation: "{group} שינה {count} רכיבים שונים בתוך {window} שניות"
+
+  - rule_id: privilege_change
+    type: single
+    description: שינוי הרשאות/משתמשים (הסלמת הרשאות אפשרית)
+    match:
+      event_type: CONFIG_CHANGE
+      details.param: [user_role, privilege_level, admin_users, permissions, sudoers]
+    finding_kind: suspicious
+    category: privilege_change
+    weight: 0.45
+    explanation: "שינוי הרשאות ({param}) ב-{component}"
+
+# חוקים ברמת ממצאים – משלבים תוצאות של מנועים שונים
+finding_rules:
+  - rule_id: multiple_anomalies
+    type: finding_threshold
+    description: כמה חריגות שונות באותו רכיב באותו חלון
+    kinds: [anomaly]
+    threshold: 3
+    window_seconds: 300
+    finding_kind: suspicious
+    category: multiple_anomalies
+    weight: 0.3
+    explanation: "{count} חריגות שונות ב-{component} בתוך {window} שניות"
+
+  - rule_id: compromise_then_lateral
+    type: finding_sequence
+    description: התחברות חשודה ואחריה תקשורת חשודה מאותו רכיב
+    first_categories: [suspicious_login]
+    then_categories: [new_destination, unauthorized_sensitive_access, fan_out, port_scan,
+                      lateral_chain, repeated_denied_access]
+    max_gap_seconds: 600
+    finding_kind: attack_indicator
+    category: compromise_then_lateral
+    weight: 0.65
+    explanation: "התחברות חשודה ל-{component} ואחריה תנועה רוחבית ממנו"

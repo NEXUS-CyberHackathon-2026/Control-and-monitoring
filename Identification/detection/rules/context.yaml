@@ -1,0 +1,32 @@
+# הקשר חיצוני (עירייה / Waze / משטרה / מד"א).
+# עיקרון: מידע חיצוני הוא הקשר – לא הוכחה. הוא יכול לחזק חשד קיים או להסביר פעילות,
+# אבל לבד לעולם לא יגרום ל-attack.
+
+context_window_seconds: 600        # כמה זמן סביב הפעילות מחפשים דיווחים
+unmapped_link_factor: 0.5          # דיווח בלי component_id (מקושר רק לפי זמן) – משקל חלקי
+
+# פעילות מתוכננת שמסבירה שינוי (עבודות בכביש, תחזוקה).
+# ⚠️ סוגי האירועים האלה לא בחוזה NEXUS – ממתין לאישור Parser. עד אז: details.report_type וכו'.
+explanation:
+  event_types: [MAINTENANCE, ROAD_WORK]
+  values: [road_work, maintenance, planned_closure, construction, planned_work]
+  fields: [report_type, alert_type, type, category]
+  reduce_factor: 0.5               # מחליש חשד "רך" (suspicious/anomaly) בלבד
+
+# דיווח שסותר את מה שהמערכת מציגה (למשל "השלט מראה כביש סגור אבל הכביש פתוח")
+corroboration:
+  keywords: ["אבל הכביש פתוח", "למרות שהכביש פתוח", "הכביש פתוח", "לא תואם", "mismatch", "road is open"]
+  values: [sign_mismatch, false_closure]
+  fields: [report_type, alert_type]
+  text_fields: [text, description, note]
+  weight: 0.35
+
+# דיווח על השפעה (עומס, תאונה) – מעלה חומרה, לא חשד
+impact:
+  event_types: [TRAFFIC_ALERT, POLICE_REPORT]
+
+# פעילות לגיטימית שאסור לספור כראיה (בקשת תיעדוף תקינה של מד"א)
+legitimate:
+  event_types: [PRIORITY_REQUEST]
+  ok_values: [granted]
+  result_fields: [result, request_status]

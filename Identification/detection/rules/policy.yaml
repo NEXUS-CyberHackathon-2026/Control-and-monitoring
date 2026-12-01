@@ -1,0 +1,21 @@
+# מדיניות רכיבים: מה רגיש, אילו פעולות דורשות הרשאה, ומי מורשה.
+# הקשרים הבסיסיים (מי מנהל את מי) נלקחים מ-depends_on ב-assets.json.
+
+sensitive_components: [mgmt-01, tc-01, prio-01]
+
+# פעולות שדורשות הרשאה: מורשה = הרכיב שהיעד תלוי בו (mgmt-01 עבור tc-01/cam-01/vms-01)
+privileged_event_types: [CONFIG_CHANGE, CONTENT_CHANGE]
+
+# מורשים נוספים מעבר ל-depends_on. דוגמה:  tc-01: [operator-console]
+extra_authorized_actors: {}
+
+# קשרי תקשורת צפויים נוספים מעבר ל-depends_on. דוגמה: - [cam-01, vms-01]
+extra_expected_links: []
+
+# פורטים של ניהול מרחוק (SSH, Telnet, RDP, VNC, Modbus). מעבר דרכם בין רכיבים = "קפיצה חשודה"
+admin_ports: [22, 23, 3389, 5900, 502]
+
+external_sources: [waze, police, mda]
+known_sources: [city_system, police, mda, waze]
+known_event_types: [LOGIN, LOGIN_FAILED, CONFIG_CHANGE, STATUS, NETWORK, CONTENT_CHANGE, HEALTH,
+                    POLICE_REPORT, PRIORITY_REQUEST, TRAFFIC_ALERT]

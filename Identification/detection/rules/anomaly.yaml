@@ -1,0 +1,21 @@
+# ספי זיהוי חריגות. הסטטיסטיקה (ממוצע/סטיית תקן) נמצאת ב-data/baseline_data.json.
+# חריגה (anomaly) לבדה לעולם לא תהפוך ל-attack – רק בשילוב עם ראיות אחרות.
+
+statistics:
+  z_threshold: 3.0     # z-score שממנו והלאה = חריג (~0.1% מהמקרים בהתפלגות נורמלית)
+  ratio_fallback: 3.0  # כשאין מספיק דגימות: פי 3 מהממוצע = חריג
+  min_samples: 10      # פחות מזה – לא משתמשים ב-z-score
+
+checks:
+  traffic_volume:     {metric: bytes_per_min,         min_absolute: 1000, weight: 0.3}
+  login_frequency:    {metric: login_per_min,         min_absolute: 0.5,  weight: 0.25}
+  destination_count:  {metric: distinct_destinations, min_absolute: 2,    weight: 0.2}
+  error_rate:         {metric: errors_per_min,        min_absolute: 0.5,  weight: 0.2}
+  report_rate_high:   {factor: 3.0, weight: 0.15}   # פי 3 מהקצב הצפוי (expected_report_interval)
+  sensor_value:       {weight: 0.2, exclude_metrics: [battery]}   # סוללה = מנוע התקלות
+  config_value:       {weight: 0.3}                 # ערך הגדרה מחוץ ל-config_ranges
+  new_port:           {weight: 0.15}                # פורט שלא ב-known_ports
+  off_hours:
+    event_types: [LOGIN, LOGIN_FAILED, CONFIG_CHANGE, CONTENT_CHANGE]
+    weight: 0.2
+  rare_command:       {weight: 0.2}                 # פרמטר שלא ב-known_config_params

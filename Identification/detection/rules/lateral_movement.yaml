@@ -1,0 +1,36 @@
+# ספי זיהוי תנועה רוחבית. משנים כאן – לא בקוד.
+# weight = כמה הממצא חזק (0..1). finding_kind נקבע בקוד לפי סוג הבדיקה.
+
+new_destination:
+  description: רכיב מתקשר עם יעד שלא ב-depends_on ולא בהיסטוריה (known_links)
+  weight: 0.25              # suspicious בלבד – תקשורת חדשה לבד אינה מתקפה
+  zone_crossing_bonus: 0.1  # תוספת אם היעד ב-zone אחר
+
+sensitive_access:
+  description: גישה לרכיב רגיש (mgmt-01/tc-01/prio-01) ממקור לא מורשה
+  weight: 0.55              # attack_indicator
+
+denied_access:
+  description: ניסיונות גישה שנחסמו בין רכיבים
+  denied_results: [denied, blocked, rejected]
+  threshold: 3
+  window_seconds: 300
+  weight: 0.5               # attack_indicator
+
+fan_out:
+  description: רכיב אחד ניגש לרבים בזמן קצר (כולל סריקת IP)
+  threshold: 4              # יעדים שונים
+  window_seconds: 120
+  weight: 0.45              # suspicious
+
+port_scan:
+  description: הרבה פורטים שונים לאותו יעד
+  threshold: 10             # פורטים שונים
+  window_seconds: 60
+  weight: 0.7               # attack_indicator
+
+lateral_chain:
+  description: רצף מעבר A→B→C כשלפחות קפיצה אחת חשודה (יעד לא צפוי/פורט ניהול/חסימה)
+  min_hops: 2
+  max_gap_seconds: 300
+  weight: 0.6               # attack_indicator

@@ -1,0 +1,83 @@
+{
+  "_meta": {
+    "source": "manual_initial_values",
+    "note": "ערכי התחלה ידניים (n=0, ולכן ללא z-score). להחליף בלמידה מנתוני Generator: python -m services.baseline_manager learn normal_windows.json data/baseline_data.json",
+    "time_zone": "כל השעות ב-UTC (ישראל = UTC+2)"
+  },
+  "defaults_by_type": {
+    "mgmt_server": {
+      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.1, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 20000, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 2, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+      }
+    },
+    "traffic_light": {
+      "expected_report_interval_seconds": 30, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 5000, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+      }
+    },
+    "camera": {
+      "expected_report_interval_seconds": 30, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 500000, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+      }
+    },
+    "smart_sign": {
+      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 2000, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+      }
+    },
+    "emergency_priority": {
+      "expected_report_interval_seconds": 60, "silence_factor": 3, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.05, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 1000, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.05, "std": 0.0, "n": 0}
+      }
+    },
+    "parking_sensor": {
+      "expected_report_interval_seconds": 300, "silence_factor": 2, "active_hours_utc": [4, 20],
+      "metrics": {
+        "login_per_min": {"mean": 0.02, "std": 0.0, "n": 0},
+        "bytes_per_min": {"mean": 200, "std": 0.0, "n": 0},
+        "distinct_destinations": {"mean": 1, "std": 0.0, "n": 0},
+        "errors_per_min": {"mean": 0.02, "std": 0.0, "n": 0}
+      }
+    }
+  },
+  "components": {
+    "mgmt-01": {"known_links": ["tc-01", "cam-01", "vms-01"], "known_ports": [443]},
+    "tc-01": {"known_links": ["mgmt-01", "prio-01"], "known_ports": [443],
+              "known_config_params": ["green_sec", "red_sec", "yellow_sec", "cycle_sec", "mode"]},
+    "cam-01": {"known_links": ["mgmt-01"], "known_ports": [443, 554]},
+    "vms-01": {"known_links": ["mgmt-01"], "known_ports": [443]},
+    "pk-01": {"known_links": [], "known_ports": [443]},
+    "prio-01": {"known_links": ["tc-01"], "known_ports": [443]}
+  },
+  "sensor_ranges": {
+    "occupancy": [0, 1],
+    "temperature_c": [-20, 70],
+    "cpu_pct": [0, 95]
+  },
+  "config_ranges": {
+    "green_sec": [10, 120],
+    "red_sec": [10, 180],
+    "yellow_sec": [3, 6],
+    "cycle_sec": [40, 240]
+  }
+}

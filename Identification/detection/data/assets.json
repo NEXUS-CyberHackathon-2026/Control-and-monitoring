@@ -1,0 +1,18 @@
+[
+  {"component_id": "mgmt-01", "type": "mgmt_server", "zone": "core",
+   "ip": "10.0.0.5", "services": [], "depends_on": []},
+  {"component_id": "tc-01", "type": "traffic_light", "zone": "A",
+   "ip": "10.1.0.11", "services": ["traffic_flow"],
+   "depends_on": ["mgmt-01"], "fallback": "local_fixed_plan"},
+  {"component_id": "cam-01", "type": "camera", "zone": "A",
+   "ip": "10.2.0.21", "services": ["video_monitoring"],
+   "depends_on": ["mgmt-01"], "fallback": "none"},
+  {"component_id": "vms-01", "type": "smart_sign", "zone": "A",
+   "ip": "10.3.0.31", "services": ["road_info"],
+   "depends_on": ["mgmt-01"], "fallback": "blank"},
+  {"component_id": "pk-01", "type": "parking_sensor", "zone": "B",
+   "ip": "10.4.0.41", "services": ["parking"], "depends_on": []},
+  {"component_id": "prio-01", "type": "emergency_priority", "zone": "A",
+   "ip": "10.5.0.51", "services": ["emergency_priority"],
+   "depends_on": ["tc-01"], "fallback": "manual_from_dispatch"}
+]

@@ -1,0 +1,29 @@
+# פרמטרי Decision Engine. כל מספר שמשפיע על ההחלטה נמצא כאן.
+
+attack:
+  min_independent_evidence: 2   # לפחות 2 ראיות עצמאיות (attack_indicator/suspicious)...
+  min_attack_indicators: 1      # ...שלפחות אחת מהן attack_indicator
+  min_score: 0.6                # ...וציון משולב לפחות 0.6
+  strong_indicator_weight: 0.8  # או אינדיקטור אחד חזק מאוד
+
+review:
+  min_score: 0.2                # normal עם ציון חשד מעל זה → "דורש בדיקה"
+
+confidence:
+  min: 0.05
+  max: 0.99
+  normal_max: 0.95
+  normal_min: 0.5
+  missing_check_penalty: 0.03   # כל בדיקה שלא בוצעה בגלל מידע חסר מורידה ביטחון ב-normal
+  missing_penalty_cap: 0.2
+  empty_window: 0.5             # אין אירועים ≠ הוכחה שהכל תקין
+  fault_base: 0.5               # ביטחון בתקלה = 0.5 + 0.5 × ציון התקלה
+
+severity:                        # חומרה נפרדת מביטחון
+  attack: {default: high, no_sensitive: medium, critical_min_sensitive: 2, critical_with_external_impact: true}
+  fault: {default: low, sensitive: medium, shared_dependency: high}
+  normal: low
+
+# אילו סוגי ממצאים יכולים להצביע על נקודת כניסה אפשרית (הקביעה הסופית – במחקר)
+entry_point_categories: [suspicious_login, brute_force, unauthorized_sensitive_access,
+                         new_destination, port_scan, fan_out, lateral_chain]

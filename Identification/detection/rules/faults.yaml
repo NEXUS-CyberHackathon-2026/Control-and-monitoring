@@ -1,0 +1,38 @@
+# ספי זיהוי תקלות. קצב הדיווח הצפוי לכל סוג רכיב נמצא ב-data/baseline_data.json.
+
+statuses:
+  down: [down, offline, not_responding, unreachable]
+  degraded: [degraded]
+  error: [error]
+
+component_down:      {weight: 0.6}
+component_degraded:  {weight: 0.3}
+low_battery:         {threshold_pct: 15, weight: 0.5}   # מתחת ל-15% = תקלה
+invalid_data:        {weight: 0.3}                     # ערך לא מספרי / סוללה מחוץ ל-0..100
+error_burst:         {threshold: 3, window_seconds: 300, weight: 0.4}
+repeated_fault:      {threshold: 2, weight: 0.35}      # אותה תקלה פעמיים ומעלה
+
+silence:
+  enabled: true
+  # האם כל רכיב שולח heartbeat תקופתי? לא ידוע עד שה-Generator יאשר.
+  # false → מזהים רק רכיב ששידר בחלון ואז השתתק. true → גם רכיב ששתק כל החלון.
+  assume_periodic_reporting: false
+  min_reports_for_pattern: 2
+  weight: 0.5
+
+unresponsive:
+  description: תקשורת לרכיב שנכשלת שוב ושוב (timeout)
+  timeout_results: [timeout]
+  threshold: 3
+  window_seconds: 300
+  weight: 0.45
+
+shared_dependency:
+  description: כמה רכיבים נופלים יחד ויש להם רכיב אב משותף שגם הוא בתקלה
+  min_children: 2
+  weight: 0.6
+
+failure_after_unauthorized_change:
+  description: רכיב נופל אחרי שינוי הגדרות מ-actor לא מורשה → אינדיקטור התקפי, לא תקלה
+  max_gap_seconds: 600
+  weight: 0.6

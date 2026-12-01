@@ -1,0 +1,588 @@
+{
+  "contract_POST_detect": {
+    "detection_id": "det-6450852d",
+    "verdict": "attack",
+    "confidence": 0.95,
+    "components": [
+      "mgmt-01",
+      "tc-01",
+      "vms-01"
+    ],
+    "evidence": [
+      "evt-000112",
+      "evt-000113",
+      "evt-000114",
+      "evt-000115",
+      "evt-000116",
+      "evt-000118",
+      "evt-000121",
+      "evt-000123",
+      "evt-000124",
+      "evt-000130"
+    ],
+    "reason": "חשד לתקיפה (critical): התחברות מוצלחת ל-mgmt-01 אחרי 5 כישלונות; אחרי ההתחברות החשודה, mgmt-01 תקשר עם tc-01; אחרי ההתחברות החשודה, mgmt-01 ביצע שינויים ב-tc-01, vms-01. נקודת כניסה אפשרית: mgmt-01. חיזוק חיצוני: דיווח police שסותר את מה שהמערכת מציגה: \"השלט מראה כביש סגור אבל הכביש פתוח\". כלל ההחלטה: 3 ראיות עצמאיות (3 התקפיות), ציון 0.95. לא נספר כראיה: בקשת תיעדוף של mda ב-tc-01 – פעילות חירום תקינה, לא ראיה. בנוסף, אירוע נפרד: תקלה טכנית ב-pk-01: סוללה חלשה ב-pk-01: 7% (סף 15%) (evt-000101)."
+  },
+  "report_POST_detect_analysis": {
+    "detection_id": "det-6450852d",
+    "verdict": "attack",
+    "status": "attack_suspected",
+    "severity": "critical",
+    "confidence": 0.95,
+    "summary": "חשד לתקיפה ב-mgmt-01, tc-01, vms-01: אחרי ההתחברות החשודה, mgmt-01 ביצע שינויים ב-tc-01, vms-01",
+    "window": {
+      "start": "2026-12-01T10:00:00Z",
+      "end": "2026-12-01T10:09:00Z"
+    },
+    "entry_point": {
+      "component_id": "mgmt-01",
+      "type": "mgmt_server",
+      "reason": "הממצא החשוד המוקדם ביותר: התחברות מוצלחת ל-mgmt-01 אחרי 5 כישלונות",
+      "certainty": "possible"
+    },
+    "affected_components": [
+      "mgmt-01",
+      "tc-01",
+      "vms-01"
+    ],
+    "related_components": [
+      {
+        "component_id": "cam-01",
+        "relation": "depends_on",
+        "reason": "תלוי ב-mgmt-01 – עלול להיפגע (video_monitoring)"
+      },
+      {
+        "component_id": "prio-01",
+        "relation": "depends_on",
+        "reason": "תלוי ב-tc-01 – עלול להיפגע (emergency_priority)"
+      }
+    ],
+    "evidence": [
+      {
+        "type": "suspicious_login",
+        "kind": "attack_indicator",
+        "engines": [
+          "anomaly_detection",
+          "correlation"
+        ],
+        "component_id": "mgmt-01",
+        "components": [
+          "mgmt-01"
+        ],
+        "description": "התחברות מוצלחת ל-mgmt-01 אחרי 5 כישלונות",
+        "supporting": [
+          "תדירות התחברויות (לדקה) חריג ב-mgmt-01: 0.67 – פי 6.7 מהממוצע (0.10); מעט דגימות – ללא z-score",
+          "5 ניסיונות התחברות כושלים ל-mgmt-01 בתוך 300 שניות"
+        ],
+        "event_ids": [
+          "evt-000112",
+          "evt-000113",
+          "evt-000114",
+          "evt-000115",
+          "evt-000116",
+          "evt-000118"
+        ],
+        "chain_event_ids": [
+          "evt-000112",
+          "evt-000113",
+          "evt-000114",
+          "evt-000115",
+          "evt-000116",
+          "evt-000118"
+        ],
+        "weight": 0.6
+      },
+      {
+        "type": "communication_after_compromise",
+        "kind": "attack_indicator",
+        "engines": [
+          "correlation",
+          "anomaly_detection"
+        ],
+        "component_id": "mgmt-01",
+        "components": [
+          "mgmt-01"
+        ],
+        "description": "אחרי ההתחברות החשודה, mgmt-01 תקשר עם tc-01",
+        "supporting": [
+          "mgmt-01 משתמש בפורט 22 שלא נראה בעבר (יעד tc-01)"
+        ],
+        "event_ids": [
+          "evt-000121"
+        ],
+        "chain_event_ids": [
+          "evt-000112",
+          "evt-000113",
+          "evt-000114",
+          "evt-000115",
+          "evt-000116",
+          "evt-000118",
+          "evt-000121"
+        ],
+        "weight": 0.5
+      },
+      {
+        "type": "privileged_action_after_compromise",
+        "kind": "attack_indicator",
+        "engines": [
+          "correlation",
+          "anomaly_detection"
+        ],
+        "component_id": "mgmt-01",
+        "components": [
+          "mgmt-01",
+          "tc-01",
+          "vms-01"
+        ],
+        "description": "אחרי ההתחברות החשודה, mgmt-01 ביצע שינויים ב-tc-01, vms-01",
+        "supporting": [
+          "ערך הגדרה חריג ב-tc-01: green_sec שונה מ-30 ל-2 (טווח תקין 10–120)",
+          "mgmt-01 שינה 2 רכיבים שונים בתוך 300 שניות"
+        ],
+        "event_ids": [
+          "evt-000123",
+          "evt-000124"
+        ],
+        "chain_event_ids": [
+          "evt-000112",
+          "evt-000113",
+          "evt-000114",
+          "evt-000115",
+          "evt-000116",
+          "evt-000118",
+          "evt-000123",
+          "evt-000124"
+        ],
+        "weight": 0.7
+      },
+      {
+        "type": "external_corroboration",
+        "kind": "context",
+        "engines": [
+          "context"
+        ],
+        "component_id": null,
+        "components": [],
+        "description": "דיווח police שסותר את מה שהמערכת מציגה: \"השלט מראה כביש סגור אבל הכביש פתוח\"",
+        "supporting": [],
+        "event_ids": [
+          "evt-000130"
+        ],
+        "chain_event_ids": [
+          "evt-000130"
+        ],
+        "weight": 0.17
+      }
+    ],
+    "attack_sequence": [
+      {
+        "time": "2026-12-01T10:05:00Z",
+        "event_id": "evt-000112",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN_FAILED",
+        "description": "ניסיון התחברות כושל ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:05:08Z",
+        "event_id": "evt-000113",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN_FAILED",
+        "description": "ניסיון התחברות כושל ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:05:16Z",
+        "event_id": "evt-000114",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN_FAILED",
+        "description": "ניסיון התחברות כושל ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:05:24Z",
+        "event_id": "evt-000115",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN_FAILED",
+        "description": "ניסיון התחברות כושל ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:05:32Z",
+        "event_id": "evt-000116",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN_FAILED",
+        "description": "ניסיון התחברות כושל ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:05:40Z",
+        "event_id": "evt-000118",
+        "component_id": "mgmt-01",
+        "event_type": "LOGIN",
+        "description": "התחברות מוצלחת ל-mgmt-01 (משתמש admin)"
+      },
+      {
+        "time": "2026-12-01T10:06:30Z",
+        "event_id": "evt-000121",
+        "component_id": "mgmt-01",
+        "event_type": "NETWORK",
+        "description": "mgmt-01 → tc-01 פורט 22"
+      },
+      {
+        "time": "2026-12-01T10:07:01Z",
+        "event_id": "evt-000123",
+        "component_id": "tc-01",
+        "event_type": "CONFIG_CHANGE",
+        "description": "mgmt-01 שינה green_sec ב-tc-01: 30 → 2"
+      },
+      {
+        "time": "2026-12-01T10:07:20Z",
+        "event_id": "evt-000124",
+        "component_id": "vms-01",
+        "event_type": "CONTENT_CHANGE",
+        "description": "mgmt-01 שינה תוכן ב-vms-01: \"כביש סגור\""
+      }
+    ],
+    "external_context": [
+      {
+        "event_id": "evt-000130",
+        "source": "police",
+        "event_type": "POLICE_REPORT",
+        "component_id": null,
+        "time": "2026-12-01T10:08:00Z",
+        "role": "corroboration",
+        "description": "דיווח police שסותר את מה שהמערכת מציגה: \"השלט מראה כביש סגור אבל הכביש פתוח\"",
+        "linked_to": "cluster-2",
+        "link": "time",
+        "counted_as_evidence": true
+      },
+      {
+        "event_id": "evt-000131",
+        "source": "mda",
+        "event_type": "PRIORITY_REQUEST",
+        "component_id": "tc-01",
+        "time": "2026-12-01T10:08:20Z",
+        "role": "legitimate",
+        "description": "בקשת תיעדוף של mda ב-tc-01 – פעילות חירום תקינה, לא ראיה",
+        "linked_to": "cluster-2",
+        "link": "component",
+        "counted_as_evidence": false
+      },
+      {
+        "event_id": "evt-000132",
+        "source": "waze",
+        "event_type": "TRAFFIC_ALERT",
+        "component_id": "tc-01",
+        "time": "2026-12-01T10:08:30Z",
+        "role": "impact",
+        "description": "דיווח waze על השפעה בשטח ב-tc-01: JAM",
+        "linked_to": "cluster-2",
+        "link": "component",
+        "counted_as_evidence": false
+      }
+    ],
+    "other_incidents": [
+      {
+        "verdict": "fault",
+        "status": "fault_detected",
+        "severity": "low",
+        "confidence": 0.75,
+        "components": [
+          "pk-01"
+        ],
+        "summary": "תקלה טכנית ב-pk-01: סוללה חלשה ב-pk-01: 7% (סף 15%)",
+        "event_ids": [
+          "evt-000101"
+        ]
+      }
+    ],
+    "engines_run": [
+      "lateral_movement",
+      "anomaly_detection",
+      "fault_detection",
+      "correlation",
+      "context",
+      "decision"
+    ],
+    "analysis": {
+      "lateral_movement": {
+        "checks_run": [
+          "new_destination",
+          "sensitive_access",
+          "denied_access",
+          "fan_out",
+          "port_scan",
+          "lateral_chain"
+        ],
+        "skipped_missing_data": [],
+        "notes": [],
+        "findings": []
+      },
+      "anomaly_detection": {
+        "checks_run": [
+          "traffic_volume",
+          "login_frequency",
+          "destination_count",
+          "error_rate",
+          "report_rate_high",
+          "sensor_value",
+          "config_value",
+          "new_port",
+          "off_hours",
+          "rare_command"
+        ],
+        "skipped_missing_data": [],
+        "notes": [],
+        "findings": [
+          {
+            "rule_id": "login_frequency",
+            "kind": "anomaly",
+            "category": "login_frequency_anomaly",
+            "weight": 0.25,
+            "components": [
+              "mgmt-01"
+            ],
+            "event_ids": [
+              "evt-000112",
+              "evt-000113",
+              "evt-000114",
+              "evt-000115",
+              "evt-000116",
+              "evt-000118"
+            ],
+            "description": "תדירות התחברויות (לדקה) חריג ב-mgmt-01: 0.67 – פי 6.7 מהממוצע (0.10); מעט דגימות – ללא z-score",
+            "first_time": "2026-12-01T10:05:00Z",
+            "last_time": "2026-12-01T10:05:40Z"
+          },
+          {
+            "rule_id": "config_value",
+            "kind": "anomaly",
+            "category": "config_value_out_of_range",
+            "weight": 0.3,
+            "components": [
+              "tc-01"
+            ],
+            "event_ids": [
+              "evt-000123"
+            ],
+            "description": "ערך הגדרה חריג ב-tc-01: green_sec שונה מ-30 ל-2 (טווח תקין 10–120)",
+            "first_time": "2026-12-01T10:07:01Z",
+            "last_time": "2026-12-01T10:07:01Z"
+          },
+          {
+            "rule_id": "new_port",
+            "kind": "anomaly",
+            "category": "new_port",
+            "weight": 0.15,
+            "components": [
+              "mgmt-01"
+            ],
+            "event_ids": [
+              "evt-000121"
+            ],
+            "description": "mgmt-01 משתמש בפורט 22 שלא נראה בעבר (יעד tc-01)",
+            "first_time": "2026-12-01T10:06:30Z",
+            "last_time": "2026-12-01T10:06:30Z"
+          }
+        ]
+      },
+      "fault_detection": {
+        "checks_run": [
+          "component_status",
+          "low_battery",
+          "invalid_data",
+          "error_burst",
+          "repeated_fault",
+          "unresponsive",
+          "silence",
+          "shared_dependency",
+          "failure_after_unauthorized_change"
+        ],
+        "skipped_missing_data": [],
+        "notes": [
+          "החלון קצר מדי לבדיקת שתיקה עבור: pk-01 (600 ש')"
+        ],
+        "findings": [
+          {
+            "rule_id": "low_battery",
+            "kind": "fault",
+            "category": "low_battery",
+            "weight": 0.5,
+            "components": [
+              "pk-01"
+            ],
+            "event_ids": [
+              "evt-000101"
+            ],
+            "description": "סוללה חלשה ב-pk-01: 7% (סף 15%)",
+            "first_time": "2026-12-01T10:00:00Z",
+            "last_time": "2026-12-01T10:00:00Z"
+          }
+        ]
+      },
+      "correlation": {
+        "checks_run": [
+          "brute_force",
+          "login_after_failures",
+          "communication_after_suspicious_login",
+          "privileged_action_after_suspicious_login",
+          "actor_multi_component_changes",
+          "privilege_change"
+        ],
+        "skipped_missing_data": [],
+        "notes": [],
+        "findings": [
+          {
+            "rule_id": "brute_force",
+            "kind": "suspicious",
+            "category": "brute_force",
+            "weight": 0.4,
+            "components": [
+              "mgmt-01"
+            ],
+            "event_ids": [
+              "evt-000112",
+              "evt-000113",
+              "evt-000114",
+              "evt-000115",
+              "evt-000116"
+            ],
+            "description": "5 ניסיונות התחברות כושלים ל-mgmt-01 בתוך 300 שניות",
+            "first_time": "2026-12-01T10:05:00Z",
+            "last_time": "2026-12-01T10:05:32Z"
+          },
+          {
+            "rule_id": "login_after_failures",
+            "kind": "attack_indicator",
+            "category": "suspicious_login",
+            "weight": 0.6,
+            "components": [
+              "mgmt-01"
+            ],
+            "event_ids": [
+              "evt-000112",
+              "evt-000113",
+              "evt-000114",
+              "evt-000115",
+              "evt-000116",
+              "evt-000118"
+            ],
+            "description": "התחברות מוצלחת ל-mgmt-01 אחרי 5 כישלונות",
+            "first_time": "2026-12-01T10:05:00Z",
+            "last_time": "2026-12-01T10:05:40Z"
+          },
+          {
+            "rule_id": "communication_after_suspicious_login",
+            "kind": "attack_indicator",
+            "category": "communication_after_compromise",
+            "weight": 0.5,
+            "components": [
+              "mgmt-01"
+            ],
+            "event_ids": [
+              "evt-000112",
+              "evt-000113",
+              "evt-000114",
+              "evt-000115",
+              "evt-000116",
+              "evt-000118",
+              "evt-000121"
+            ],
+            "description": "אחרי ההתחברות החשודה, mgmt-01 תקשר עם tc-01",
+            "first_time": "2026-12-01T10:05:00Z",
+            "last_time": "2026-12-01T10:06:30Z"
+          },
+          {
+            "rule_id": "privileged_action_after_suspicious_login",
+            "kind": "attack_indicator",
+            "category": "privileged_action_after_compromise",
+            "weight": 0.7,
+            "components": [
+              "mgmt-01",
+              "tc-01",
+              "vms-01"
+            ],
+            "event_ids": [
+              "evt-000112",
+              "evt-000113",
+              "evt-000114",
+              "evt-000115",
+              "evt-000116",
+              "evt-000118",
+              "evt-000123",
+              "evt-000124"
+            ],
+            "description": "אחרי ההתחברות החשודה, mgmt-01 ביצע שינויים ב-tc-01, vms-01",
+            "first_time": "2026-12-01T10:05:00Z",
+            "last_time": "2026-12-01T10:07:20Z"
+          },
+          {
+            "rule_id": "actor_multi_component_changes",
+            "kind": "suspicious",
+            "category": "multi_component_changes",
+            "weight": 0.35,
+            "components": [
+              "tc-01",
+              "mgmt-01",
+              "vms-01"
+            ],
+            "event_ids": [
+              "evt-000123",
+              "evt-000124"
+            ],
+            "description": "mgmt-01 שינה 2 רכיבים שונים בתוך 300 שניות",
+            "first_time": "2026-12-01T10:07:01Z",
+            "last_time": "2026-12-01T10:07:20Z"
+          }
+        ],
+        "clusters": [
+          {
+            "cluster_id": "cluster-2",
+            "verdict": "attack",
+            "score": 0.95,
+            "components": [
+              "mgmt-01",
+              "tc-01",
+              "vms-01"
+            ],
+            "findings": 8
+          },
+          {
+            "cluster_id": "cluster-1",
+            "verdict": "fault",
+            "score": 0.5,
+            "components": [
+              "pk-01"
+            ],
+            "findings": 1
+          }
+        ]
+      },
+      "intake": {
+        "received": 16,
+        "accepted": 16,
+        "rejected": [],
+        "duplicates": [],
+        "conflicting_duplicates": [],
+        "out_of_window": [],
+        "unknown_event_types": {},
+        "unknown_components": {},
+        "unknown_sources": {},
+        "assumed_utc": 0
+      },
+      "context": {
+        "items": 3,
+        "by_role": {
+          "corroboration": 1,
+          "legitimate": 1,
+          "impact": 1
+        }
+      },
+      "decision": {
+        "rule_applied": "3 ראיות עצמאיות (3 התקפיות), ציון 0.95",
+        "score": 0.95,
+        "independent_evidence": 3,
+        "attack_indicators": 3,
+        "fault_evidence": 0
+      }
+    },
+    "missing_information": [],
+    "reasoning": "חשד לתקיפה (critical): התחברות מוצלחת ל-mgmt-01 אחרי 5 כישלונות; אחרי ההתחברות החשודה, mgmt-01 תקשר עם tc-01; אחרי ההתחברות החשודה, mgmt-01 ביצע שינויים ב-tc-01, vms-01. נקודת כניסה אפשרית: mgmt-01. חיזוק חיצוני: דיווח police שסותר את מה שהמערכת מציגה: \"השלט מראה כביש סגור אבל הכביש פתוח\". כלל ההחלטה: 3 ראיות עצמאיות (3 התקפיות), ציון 0.95. לא נספר כראיה: בקשת תיעדוף של mda ב-tc-01 – פעילות חירום תקינה, לא ראיה. בנוסף, אירוע נפרד: תקלה טכנית ב-pk-01: סוללה חלשה ב-pk-01: 7% (סף 15%) (evt-000101).",
+    "recommended_next_step": "investigation"
+  }
+}
