@@ -1,0 +1,28 @@
+{
+  "incident_id": "inc-001",
+  "options": [
+    {
+      "option_id": "opt-1",
+      "action": "isolate",
+      "target": "mgmt-01",
+      "stops_threat": "full",
+      "service_impact": [],
+      "risk": "low",
+      "recommended": true,
+      "reason": "מנתק את התוקף; הרמזורים ממשיכים בתוכנית מקומית"
+    },
+    {
+      "option_id": "opt-2",
+      "action": "shutdown",
+      "target": "tc-01",
+      "stops_threat": "partial",
+      "service_impact": [
+        "traffic_flow",
+        "emergency_priority"
+      ],
+      "risk": "high",
+      "recommended": false,
+      "reason": "עוצר את השינוי ברמזור אבל לא את התוקף, ומשבית תיעדוף אמבולנסים"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "incident_id": "inc-001",
+  "status": "investigating",
+  "created_at": "2026-12-01T10:09:05Z",
+  "detection": {
+    "detection_id": "det-007",
+    "verdict": "attack",
+    "confidence": 0.85,
+    "components": [
+      "mgmt-01",
+      "tc-01",
+      "vms-01"
+    ],
+    "evidence": [
+      "evt-000118",
+      "evt-000121",
+      "evt-000123"
+    ],
+    "reason": "התחברות אחרי 5 כישלונות, ואחריה שינויים מ-mgmt-01 בשני רכיבים"
+  },
+  "events": [
+    {
+      "event_id": "evt-000118",
+      "time": "2026-12-01T10:05:00Z",
+      "source": "city_system",
+      "component_id": "mgmt-01",
+      "event_type": "LOGIN",
+      "actor": "admin",
+      "details": {
+        "src_ip": "203.0.113.7",
+        "after_failures": 5
+      }
+    },
+    {
+      "event_id": "evt-000121",
+      "time": "2026-12-01T10:06:30Z",
+      "source": "city_system",
+      "component_id": "mgmt-01",
+      "event_type": "NETWORK",
+      "actor": "mgmt-01",
+      "details": {
+        "dst": "tc-01",
+        "new_connection": true
+      }
+    },
+    {
+      "event_id": "evt-000123",
+      "time": "2026-12-01T10:07:01Z",
+      "source": "city_system",
+      "component_id": "tc-01",
+      "event_type": "CONFIG_CHANGE",
+      "actor": "mgmt-01",
+      "details": {
+        "param": "green_sec",
+        "old": 30,
+        "new": 2
+      }
+    }
+  ]
+}

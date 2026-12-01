@@ -1,0 +1,59 @@
+{
+  "incident_id": "inc-001",
+  "investigation": {
+    "incident_id": "inc-001",
+    "attack_type": "compromised_admin_account",
+    "entry_point": "mgmt-01",
+    "affected_components": [
+      "tc-01",
+      "vms-01"
+    ],
+    "affected_services": [
+      "traffic_flow",
+      "road_info"
+    ],
+    "severity": "high",
+    "timeline": [
+      {
+        "time": "2026-12-01T10:05:00Z",
+        "event_id": "evt-000118",
+        "what": "התחברות חשודה ל-mgmt-01"
+      },
+      {
+        "time": "2026-12-01T10:07:01Z",
+        "event_id": "evt-000123",
+        "what": "שינוי תזמון ב-tc-01"
+      }
+    ],
+    "summary": "תוקף השתלט על חשבון ניהול ושינה הגדרות ברמזור ובשלט"
+  },
+  "applied_actions": [
+    {
+      "action_id": "act-1",
+      "incident_id": "inc-001",
+      "option_id": "opt-1",
+      "action": "isolate",
+      "target": "mgmt-01",
+      "mode": "approval",
+      "applied": true
+    }
+  ],
+  "component_status": [
+    {
+      "component_id": "mgmt-01",
+      "status": "isolated"
+    },
+    {
+      "component_id": "tc-01",
+      "status": "degraded"
+    },
+    {
+      "component_id": "vms-01",
+      "status": "degraded"
+    },
+    {
+      "component_id": "prio-01",
+      "status": "ok"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "source": "city_system",
+  "received_at": "2026-12-01T10:07:02Z",
+  "raw": "2026-12-01T10:07:01Z tc-01 CONFIG_CHANGE actor=mgmt-01 param=green_sec old=30 new=2"
+}
