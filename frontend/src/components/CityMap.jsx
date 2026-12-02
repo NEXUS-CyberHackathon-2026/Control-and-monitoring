@@ -1,6 +1,6 @@
 // מפה עירונית בסגנון Waze (מההדמיה), עם הרכיבים האמיתיים מ-assets.json.
 // אדום = רכיב בתקרית פתוחה / לא תקין; קשתות = מנקודת הכניסה לרכיבים שנפגעו (אחרי המחקר)
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { assets } from '../data/assets';
 
 const W = 1000, H = 560;
@@ -43,14 +43,95 @@ function buildStaticMap() {
   ${others.map((p, i) => pin(p[0], p[1], i)).join('')}`;
 }
 
+// הגדלה/הקטנה: גלגלת העכבר או הכפתורים; הזזה: גרירה עם העכבר
+const MIN_W = 220;
+const clampView = v => {
+    const w = Math.min(W, Math.max(MIN_W, v.w)), h = w * H / W;
+    return { w, x: Math.min(W - w, Math.max(0, v.x)), y: Math.min(H - h, Math.max(0, v.y)) };
+};
+
+// נקודה על המסך → קואורדינטות של המפה
+const toMap = (svg, cx, cy) => {
+    const pt = svg.createSVGPoint();
+    pt.x = cx; pt.y = cy;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+};
+// הגדלה סביב נקודה p (או סביב מרכז התצוגה)
+const zoomView = (v, factor, p) => {
+    const c = p || { x: v.x + v.w / 2, y: v.y + v.w * H / W / 2 };
+    const w = Math.min(W, Math.max(MIN_W, v.w * factor)), k = w / v.w;
+    return clampView({ w, x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k });
+};
+
 export default function CityMap({ hot = [], arcs = [] }) {
     const base = useMemo(() => buildStaticMap(), []);
     const pos = Object.fromEntries(assets.map(a => [a.component_id, a.map]));
+    const svgRef = useRef(null);
+    const [view, setView] = useState({ x: 0, y: 0, w: W });
+    const drag = useRef(null);
+
+    const zoom = factor => setView(v => zoomView(v, factor, null));
+
+    // מעבר חלק (0.5 שנייה) לתצוגה חדשה – למשל לרכיב פגוע
+    const anim = useRef(0);
+    const flyTo = target => {
+        cancelAnimationFrame(anim.current);
+        const from = view;
+        let t0 = null;
+        const step = t => {
+            if (t0 === null) t0 = t;
+            const p = Math.min(1, (t - t0) / 500), e = 1 - (1 - p) ** 3;
+            setView({ x: from.x + (target.x - from.x) * e, y: from.y + (target.y - from.y) * e, w: from.w + (target.w - from.w) * e });
+            if (p < 1) anim.current = requestAnimationFrame(step);
+        };
+        anim.current = requestAnimationFrame(step);
+    };
+    const focusOn = id => {
+        const [x, y] = pos[id], w = 360;
+        flyTo(clampView({ w, x: x - w / 2, y: y - (w * H / W) / 2 }));
+    };
+
+    // גלגלת: listener לא פסיבי כדי שהדף עצמו לא יגלול
+    useEffect(() => {
+        const svg = svgRef.current;
+        const onWheel = e => {
+            e.preventDefault();
+            const p = toMap(svg, e.clientX, e.clientY);
+            setView(v => zoomView(v, e.deltaY > 0 ? 1.15 : 1 / 1.15, p));
+        };
+        svg.addEventListener('wheel', onWheel, { passive: false });
+        return () => svg.removeEventListener('wheel', onWheel);
+    }, []);
+
+    const onPointerDown = e => {
+        svgRef.current.setPointerCapture(e.pointerId);
+        drag.current = { cx: e.clientX, cy: e.clientY, view, upp: 1 / svgRef.current.getScreenCTM().a };
+    };
+    const onPointerMove = e => {
+        const d = drag.current;
+        if (!d) return;
+        setView(clampView({ w: d.view.w, x: d.view.x - (e.clientX - d.cx) * d.upp, y: d.view.y - (e.clientY - d.cy) * d.upp }));
+    };
+    const onPointerUp = () => { drag.current = null; };
+
     return (
         <div className="card" id="map">
             <div id="mapin">
                 <div className="chip t">מפה עירונית</div>
-                <svg id="mapsvg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">
+                {hot.length > 0 && (
+                    <div className="hotnav">
+                        <span>רכיבים פגועים:</span>
+                        {hot.map(id => <button key={id} onClick={() => focusOn(id)}>{id}</button>)}
+                    </div>
+                )}
+                <div className="zoombtns">
+                    <button onClick={() => zoom(1 / 1.4)} title="הגדלה">+</button>
+                    <button onClick={() => zoom(1.4)} title="הקטנה">−</button>
+                    <button onClick={() => flyTo({ x: 0, y: 0, w: W })} title="כל המפה">⟲</button>
+                </div>
+                <svg id="mapsvg" ref={svgRef} viewBox={`${view.x} ${view.y} ${view.w} ${view.w * H / W}`} preserveAspectRatio="xMidYMid slice"
+                    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+                    style={{ touchAction: 'none' }}>
                     <g dangerouslySetInnerHTML={{ __html: base }} />
                     <g id="arcs">
                         {arcs.filter(([a, b]) => pos[a] && pos[b]).map(([a, b]) => {

@@ -55,9 +55,16 @@ def say(name, color, line):
 
 
 def port_busy(port):
-    with socket.socket() as s:
-        s.settimeout(0.3)
-        return s.connect_ex(("127.0.0.1", port)) == 0
+    # בודקים גם IPv4 וגם IPv6: ב-Windows הפרונט (Vite) מאזין לפעמים רק על ::1
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(family) as s:
+                s.settimeout(0.3)
+                if s.connect_ex((host, port)) == 0:
+                    return True
+        except OSError:
+            pass
+    return False
 
 
 def stop_ports():
@@ -66,9 +73,15 @@ def stop_ports():
         if not port_busy(port):
             continue
         if os.name == "nt":
-            out = subprocess.run(["netstat", "-ano"], capture_output=True, text=True).stdout
-            pids = {line.split()[-1] for line in out.splitlines()
-                    if f":{port} " in line and "LISTENING" in line}
+            # לא מסתמכים על המילה LISTENING: ב-Windows בעברית היא מתורגמת.
+            # שורת האזנה = כתובת מקומית שמסתיימת ב-:port וכתובת מרוחקת 0.0.0.0:0 או [::]:0
+            out = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, errors="replace").stdout
+            out += subprocess.run(["netstat", "-ano", "-p", "TCPv6"], capture_output=True, text=True, errors="replace").stdout
+            pids = set()
+            for line in out.splitlines():
+                parts = line.split()
+                if len(parts) >= 5 and parts[1].endswith(f":{port}") and parts[2] in ("0.0.0.0:0", "[::]:0") and parts[-1].isdigit():
+                    pids.add(parts[-1])
             for pid in pids:
                 subprocess.run(["taskkill", "/PID", pid, "/T", "/F"], capture_output=True)
         else:
@@ -103,7 +116,7 @@ def wait_healthy(timeout=40):
     pending = {s[0]: s[1] for s in SERVICES}
     while pending and time.time() < end:
         for name, port in list(pending.items()):
-            url = f"http://127.0.0.1:{port}/" + ("" if name == "frontend" else "health")
+            url = f"http://localhost:{port}/" if name == "frontend" else f"http://127.0.0.1:{port}/health"
             try:
                 urllib.request.urlopen(url, timeout=1)
                 pending.pop(name)
@@ -141,7 +154,14 @@ def main():
     if busy:
         print(f"Ports already in use: {busy}. Stopping the old processes first...")
         stop_ports()
-        time.sleep(1)
+        for _ in range(10):                      # מחכים שהפורטים באמת יתפנו
+            busy = [p for p in PORTS if port_busy(p)]
+            if not busy:
+                break
+            time.sleep(0.5)
+        if busy:
+            print(f"\n!!! Could not free ports {busy}. Close the old windows/terminals (or restart PyCharm) and run again.")
+            sys.exit(1)
 
     procs = [start(s, COLORS[i]) for i, s in enumerate(SERVICES)]
     missing = wait_healthy()

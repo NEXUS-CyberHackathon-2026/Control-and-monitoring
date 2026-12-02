@@ -140,6 +140,7 @@ def build_test_client(verdict: str):
     settings = Settings(
         assets_file=str(Path(__file__).parents[1] / "assets.json"),
         recovery_attempt_limit=2,
+        investigate_settle_seconds=0,  # בבדיקה יש שינוי אחד בלבד, אין למה לחכות
     )
     return TestClient(create_app(clients=clients, settings=settings)), clients
 

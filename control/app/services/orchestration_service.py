@@ -126,12 +126,15 @@ class OrchestrationService:
             await self._recover(recovering_incident)
 
     def _ready_to_investigate(self, incident: ManagedIncident) -> bool:
-        """יש כבר שינוי ברכיב (התוקף פעל), או שחיכינו מספיק זמן."""
-        has_change = any(
-            event.event_type in ("CONFIG_CHANGE", "CONTENT_CHANGE") for event in incident.events
-        )
-        waited = datetime.now(timezone.utc) - incident.created_at
-        return has_change or waited >= timedelta(seconds=self.settings.investigate_max_wait_seconds)
+        """התוקף כבר שינה רכיבים ועברו כמה שניות מהשינוי האחרון, או שחיכינו מספיק זמן."""
+        now = datetime.now(timezone.utc)
+        changes = [
+            event.time for event in incident.events
+            if event.event_type in ("CONFIG_CHANGE", "CONTENT_CHANGE")
+        ]
+        settled = changes and now - max(changes) >= timedelta(seconds=self.settings.investigate_settle_seconds)
+        waited = now - incident.created_at
+        return bool(settled) or waited >= timedelta(seconds=self.settings.investigate_max_wait_seconds)
 
     async def _start_investigation(self, incident: ManagedIncident) -> None:
         # הסטטוס משתנה לפני ה-await, כדי ששני אירועים במקביל לא ישלחו את אותה תקרית פעמיים

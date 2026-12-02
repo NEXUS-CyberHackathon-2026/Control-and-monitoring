@@ -74,7 +74,8 @@ def analyze_attack(
             if event.details.get("new_connection") is True:
                 network_events.append(event)
 
-        elif event_type == "CONFIG_CHANGE":
+        # CONTENT_CHANGE (e.g. fake text on vms-01) is handled like a configuration change
+        elif event_type in ("CONFIG_CHANGE", "CONTENT_CHANGE"):
 
             details = event.details
 
@@ -271,4 +272,4 @@ def analyze_attack(
         evidence=sorted(evidence),
         reasons=reasons,
         limitations=limitations
-    )
+    )

@@ -354,3 +354,39 @@ header>span{display:block}
 #cEvid>div:last-child{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5}
 #wall.quarters #cEvid>div:last-child{-webkit-line-clamp:3}
 #cEvid,#cDamage{overflow:hidden}
+/* מחקר + בלימה (רבע מסך): סטטוס וזמן זה לצד זה, סוג התקיפה עובר מתחת לנזק – כדי שלא ייחתך */
+#wall.quarters #research .body{grid-template-rows:auto auto minmax(0,1fr) auto}
+#wall.quarters .stat{grid-template-columns:1fr 1fr;gap:14px}
+#wall.quarters .damage{grid-row:2 / span 2}
+#wall.quarters .atype{grid-column:1;grid-row:4}
+#wall.quarters .evid{grid-row:3 / span 2}
+#wall.quarters #cEvid>div:last-child{-webkit-line-clamp:4}
+/* כפתורי הגדלה/הקטנה במפה */
+.zoombtns{position:absolute;bottom:14px;left:14px;z-index:3;display:flex;flex-direction:column;gap:6px}
+.zoombtns button{width:38px;height:38px;border-radius:12px;border:0;background:#fff;color:var(--rose-d);font:inherit;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px #b5245e33}
+.zoombtns button:hover{background:var(--blush)}
+#mapsvg{cursor:grab}#mapsvg:active{cursor:grabbing}
+/* יותר מקום לגרפים, מפה קטנה יותר */
+#graphs{height:300px}
+#wall.split #graphs{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr 1fr;height:390px;gap:16px 18px}
+#wall.split .g .t{font-size:15px}
+/* מעבר בין רכיבים פגועים במפה */
+.hotnav{position:absolute;bottom:14px;right:14px;left:70px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-start}
+.hotnav span{font-size:13px;font-weight:800;color:var(--rose-d);background:#fffffff0;border-radius:999px;padding:4px 10px}
+.hotnav button{font:inherit;font-size:14px;font-weight:800;direction:ltr;border:0;border-radius:999px;padding:5px 12px;background:#ff1a1a;color:#fff;cursor:pointer;box-shadow:0 3px 8px #ff1a1a55}
+.hotnav button:hover{background:#d40000}
+/* הגרפים לא חורגים מהשטח שלהם (ה-SVG ממלא רק את המקום שנשאר בכרטיס) */
+#graphs{grid-auto-rows:minmax(0,1fr)}
+#wall.split #graphs{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.g{min-height:0;overflow:hidden}
+.g svg{height:0;min-height:0}
+/* רציפות תפקודית: הכל נכנס בכרטיס גם כשהמסך מפוצל */
+#cont{overflow:hidden;min-height:0}
+#donutwrap{min-height:0;gap:6px}
+#wall.split #donut{width:96px;height:96px}
+#wall.split .legend{font-size:11px;gap:3px;line-height:1.2}
+#wall.split #cont .t{font-size:15px}
+/* מסגרת האזהרה של גרף נכנסת לתוך הכרטיס (בחוץ היא נחתכה) */
+.g.alert{outline-offset:-3px}
+/* מסך מפוצל: 7 גרפים ב-8 משבצות – שרת הניהול (מרכז התקיפה) מקבל שתי משבצות */
+#wall.split #graphs>.g:last-child{grid-column:span 2}

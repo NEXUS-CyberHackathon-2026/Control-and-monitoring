@@ -12,7 +12,11 @@ export default function ResearchPanel({ incident, investigation }) {
 
     // מה נפגע: נקודת הכניסה + הרכיבים שהמחקר מצא, ולכל אחד האירוע האחרון שלו
     const damaged = done ? [...new Set([investigation.entry_point, ...(investigation.affected_components || [])].filter(Boolean))] : [];
-    const lastEvent = id => [...(incident?.events || [])].reverse().find(e => e.component_id === id && e.source === 'city_system');
+    // מה קרה לרכיב: עדיפות לשינוי שהתוקף עשה (הגדרות / תוכן), אחרת האירוע האחרון שלו
+    const lastEvent = id => {
+        const evs = [...(incident?.events || [])].reverse().filter(e => e.component_id === id && e.source === 'city_system');
+        return evs.find(e => e.event_type === 'CONFIG_CHANGE' || e.event_type === 'CONTENT_CHANGE') || evs[0];
+    };
     const sev = SEVERITY[investigation?.severity];
 
     return (
@@ -58,7 +62,7 @@ export default function ResearchPanel({ incident, investigation }) {
                 </div>
                 <div className={cls('card evid', det?.reason)} id="cEvid">
                     <div className="lbl">ראיות (Correlation)</div>
-                    {det?.reason ? <div><Typed text={det.reason} ms={8} /></div> : <div className="pending">ממתין לממצאים</div>}
+                    {det?.reason ? <div title={det.reason}><Typed text={det.reason} ms={8} /></div> : <div className="pending">ממתין לממצאים</div>}
                 </div>
                 <div className={cls('card atype', done)} id="cType">
                     <div className="lbl">סוג התקיפה</div>

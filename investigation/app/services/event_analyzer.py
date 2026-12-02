@@ -43,8 +43,8 @@ def is_suspicious(event: Event) -> bool:
         if details.get("new_connection") is True:
             return True
 
-    # Configuration changes
-    if event_type == "CONFIG_CHANGE":
+    # Configuration changes (CONTENT_CHANGE = content of a smart sign, also a configuration change)
+    if event_type in ("CONFIG_CHANGE", "CONTENT_CHANGE"):
         return True
 
     return False
@@ -161,4 +161,4 @@ def analyze_events(
         unknown_components=sorted(unknown_components),
 
         limitations=limitations
-    )
+    )

@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     recovery_attempt_limit: int = Field(default=3, gt=0)
     # תקיפה: מחכים שיגיע שינוי (CONFIG_CHANGE/CONTENT_CHANGE) לפני שליחה למחקר, אבל לא יותר מזה
     investigate_max_wait_seconds: int = Field(default=180, gt=0)
+    # אחרי השינוי האחרון מחכים עוד קצת: שינויים של אותה תקיפה מגיעים כמה אירועים אחד אחרי השני (רמזור, ואז שלט)
+    investigate_settle_seconds: int = Field(default=3, ge=0)
 
 
 @lru_cache
