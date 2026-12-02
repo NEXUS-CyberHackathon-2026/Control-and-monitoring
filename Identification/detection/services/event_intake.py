@@ -80,13 +80,17 @@ def _validate(raw, index: int) -> tuple[Event | None, str | None, bool]:
         when, assumed = parse_time(raw["time"])
     except TimeParseError as exc:
         return None, str(exc), False
+    severity = raw.get("severity") or details.get("severity")
+    tags = raw.get("tags") if isinstance(raw.get("tags"), list) else []
+    details = {k: v for k, v in details.items() if k not in ("severity", "generator_event_id")}
     event = Event(event_id=raw["event_id"].strip(), time=when, source=raw["source"].strip(),
                   component_id=raw.get("component_id"), event_type=raw["event_type"].strip(),
-                  actor=raw.get("actor"), details=dict(details))
+                  actor=raw.get("actor"), details=dict(details),
+                  severity=severity if isinstance(severity, str) else None, tags=[str(t) for t in tags])
     return event, None, assumed
 
 
-# שמות שדות כפי שה-Generator שלנו (gen/gen.py) כותב אותם בלוג ה-key=value, והשם שהמנועים מצפים לו.
+# שמות שדות כפי שה-Generator שלנו (gen/event_generators.py) כותב אותם בלוג ה-key=value, והשם שהמנועים מצפים לו.
 # ממלאים רק שדה חסר: אם ה-Parser כבר שולח את השם הקנוני – הוא קובע.
 _DETAIL_ALIASES = {
     "NETWORK": {"src": "src_ip", "dst": "dst_ip", "bytes": "bytes_sent"},

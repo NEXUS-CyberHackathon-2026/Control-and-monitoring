@@ -30,6 +30,17 @@ class ParsedEvent(ContractModel):
     event_type: str = Field(min_length=1)
     actor: str | None = None
     details: dict[str, Any] = Field(default_factory=dict)
+    # העשרה ממעבד המידע (event_examples.json) – אופציונלי, כדי שאירוע בפורמט הישן עדיין יעבור
+    received_at: datetime | None = None
+    ingest_delay_sec: float | None = None
+    severity: Literal["informational", "warning", "error", "critical"] | None = None
+    severity_level: int | None = Field(default=None, ge=0, le=3)
+    generator_event_id: str | None = None
+    component_type: str | None = None
+    zone: str | None = None
+    category: str | None = None
+    metrics: dict[str, float] = Field(default_factory=dict)
+    tags: list[str] = Field(default_factory=list)
 
     @field_validator("time")
     @classmethod
@@ -83,6 +94,16 @@ class Investigation(ContractModel):
     severity: Literal["critical", "high", "medium", "low"]
     timeline: list[IncidentTimelineEntry]
     summary: str
+    # שדות נוספים ששירות המחקר מחזיר (InvestigationReport). אופציונליים – החוזה הבסיסי לא השתנה
+    confidence: float | None = Field(default=None, ge=0, le=1)
+    at_risk_components: list[str] = Field(default_factory=list)
+    at_risk_services: list[str] = Field(default_factory=list)
+    critical_services: list[str] = Field(default_factory=list)
+    emergency_impact: dict[str, Any] | None = None
+    available_fallbacks: dict[str, str] = Field(default_factory=dict)
+    dependency_impact: list[dict[str, Any]] = Field(default_factory=list)
+    evidence: list[str] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
 
 
 ActionName = Literal[
@@ -95,6 +116,21 @@ ActionName = Literal[
 ]
 
 
+class IncidentMergeEntry(ContractModel):
+    """תיעוד של זיהוי אחד שצורף לאירוע: למה צורף ואילו אירועים הוסיף (B2)."""
+    detection_id: str
+    trigger_event_id: str | None = None
+    window_end: datetime
+    verdict: DetectionVerdict
+    confidence: float = Field(ge=0, le=1)
+    components: list[str]
+    evidence: list[str]
+    added_event_ids: list[str] = Field(default_factory=list)
+    categories: list[str] = Field(default_factory=list)
+    score: float | None = None
+    rationale: str
+
+
 class ManagedIncident(ContractModel):
     incident_id: str
     status: IncidentPhase
@@ -102,6 +138,36 @@ class ManagedIncident(ContractModel):
     detection: Detection
     events: list[ParsedEvent]
     investigation: Investigation | None = None
+    # --- קיבוץ אירועים (B2). כל השדות אופציונליים; detection נשאר הזיהוי שפתח את האירוע ---
+    updated_at: datetime | None = None
+    first_event_time: datetime | None = None
+    last_event_time: datetime | None = None
+    latest_detection: Detection | None = None
+    detection_ids: list[str] = Field(default_factory=list)
+    detection_count: int = 1
+    components: list[str] = Field(default_factory=list)
+    categories: list[str] = Field(default_factory=list)
+    external_ips: list[str] = Field(default_factory=list)
+    merge_log: list[IncidentMergeEntry] = Field(default_factory=list)
+    # זיהויים שהמשיכו להגיע אחרי שההתאוששות דיווחה resolved (הבעיה כנראה לא נפתרה בפועל)
+    detections_after_resolution: int = 0
+    last_detection_after_resolution: datetime | None = None
+    # אם המחקר לא קבע נקודת כניסה, הבלימה מקבלת רכיב חלופי (היא דורשת entry_point) – מתועד כאן
+    containment_entry_point_fallback: str | None = None
+    # לתקלות: המחקר המינימלי שנבנה מהזיהוי ונשלח להתאוששות (תקלות לא עוברות חקירה)
+    recovery_context: dict[str, Any] | None = None
+
+
+class DetectionRecord(ContractModel):
+    """זיהוי שנשמר בבקרה (B1/B3/B4): החוזה המקורי + איזה אירוע הפעיל אותו + קישור לאירוע."""
+    seq: int
+    trigger_event_id: str
+    window_start: datetime
+    window_end: datetime
+    detection: Detection
+    received_at: datetime
+    incident_id: str | None = None
+    analysis_available: bool = False
 
 
 class ContainmentOption(ContractModel):
@@ -197,6 +263,7 @@ class UIMessage(ContractModel):
         "component_status",
         "detection",
         "incident",
+        "incident_update",
         "investigation",
         "options",
         "action",
@@ -205,3 +272,5 @@ class UIMessage(ContractModel):
     incident_id: str | None
     time: datetime
     data: dict[str, Any]
+    # מספר רץ של האירוע בבקרה (סדר הקבלה) – בהודעות event ו-detection. מאפשר השלמה אחרי ניתוק (B4)
+    seq: int | None = None

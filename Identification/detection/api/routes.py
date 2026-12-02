@@ -3,13 +3,15 @@
 GET  /health           → {"service": "detect", "status": "ok"}
 POST /detect           → DETECTION לפי החוזה (זה מה שהבקרה צורכת)
 POST /detect/analysis  → דוח ניתוח מלא לאותה בקשה (אופציונלי, לדמו/פרונט/מחקר)
+POST /detect/full      → שניהם מאותה הרצה: {"detection": DETECTION, "analysis": דוח מלא}
+                         (הבקרה משתמשת בזה כדי לשמור את הניתוח בלי להריץ את המנוע פעמיים)
 """
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
 import config
-from api.schemas import DetectRequest, Detection, DetectionReport, Health
+from api.schemas import DetectRequest, Detection, DetectionFull, DetectionReport, Health
 from engine.detection_engine import DetectionEngine, WindowError
 
 router = APIRouter()
@@ -39,3 +41,12 @@ def detect_analysis(request: DetectRequest) -> DetectionReport:
     except WindowError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return DetectionReport(**outcome.report)
+
+
+@router.post("/detect/full", response_model=DetectionFull)
+def detect_full(request: DetectRequest) -> DetectionFull:
+    try:
+        outcome = engine.analyze(request.window_start, request.window_end, request.events)
+    except WindowError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return DetectionFull(detection=Detection(**outcome.contract), analysis=DetectionReport(**outcome.report))

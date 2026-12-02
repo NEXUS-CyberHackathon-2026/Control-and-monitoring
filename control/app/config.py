@@ -17,6 +17,13 @@ class Settings(BaseSettings):
     assets_file: str = "assets.json"
     detection_window_minutes: int = Field(default=5, gt=0)
     recovery_attempt_limit: int = Field(default=3, gt=0)
+    # B1: כמה ניתוחי זיהוי מלאים לשמור בזיכרון (ניתוח מלא יכול להיות עשרות KB)
+    analysis_retention_alerts: int = Field(default=1000, gt=0)   # זיהויים attack/fault
+    analysis_retention_normal: int = Field(default=300, gt=0)    # זיהויים normal (האחרונים)
+    detection_history_limit: int = Field(default=100_000, gt=0)
+    # B2: קיבוץ אירועים – זיהוי חדש מצורף לאירוע פתוח רק אם הוא בתוך החלון הזה מהפעילות האחרונה בו
+    incident_merge_window_minutes: float = Field(default=5, gt=0)
+    incident_merge_min_evidence_overlap: float = Field(default=0.25, ge=0, le=1)
 
 
 @lru_cache

@@ -26,7 +26,34 @@ Interactive OpenAPI documentation is available at `/docs`.
 - `GET /incidents` and `GET /incidents/{incident_id}` — inspect active and completed incidents.
 - `POST /approve` — approve a containment option with `incident_id`, `option_id`, and `approved_by`. No generator action is sent before explicit approval.
 - `POST /recover` — retry recovery for an incident using `incident_id`.
-- `WS /ws` — receive event, detection, incident, investigation, options, action, recovery, and component-status updates in the `{type, incident_id, time, data}` envelope.
+- `WS /ws` — receive event, detection, incident, incident_update, investigation, options, action, recovery, and component-status updates in the `{type, incident_id, time, data, seq}` envelope.
+
+### Detection analysis, incident grouping and history (B1–B4, additive)
+
+- **B1 – full analysis.** Control calls the detection service's `POST /detect/full` and stores the full report (Random Forest, Isolation Forest, rule engines, features, fusion). If the service has no `/detect/full`, Control falls back to `/detect`. The 6-field detection contract is unchanged.
+  - Retention: the 1000 newest attack/fault analyses and the 300 newest normal ones (`ANALYSIS_RETENTION_*`).
+  - Each incident's opening and latest analyses are pinned and never evicted.
+- **B2 – incident grouping** (`app/services/incident_grouping.py`). A repeated detection is attached to an open incident only if all of these hold:
+  - same verdict;
+  - within the time window;
+  - no disjoint external (attacker) IPs and no disjoint coarse categories;
+  - at least one shared component;
+  - evidence overlap of at least 25%.
+
+  Every attach is logged with its rationale and the event IDs it added. A merge publishes a small `incident_update` message and does not re-run investigation or containment. A detection that continues after recovery reported `resolved` (requires ≥50% overlap) increments `detections_after_resolution` instead of opening a new incident.
+- **B3** – `detection` messages carry `trigger_event_id`, `window_start`, `window_end` and `analysis_available`. Both `event` and `detection` messages carry `seq`.
+- **B4** – read-only history (pagination by `after_seq` or `offset`, time filters by `since` and `until`):
+  - `GET /events`, `GET /events/{id}`
+  - `GET /detections`, `GET /detections/{id}`, `GET /detections/{id}/analysis`
+  - `GET /incidents?status=&verdict=&updated_since=&offset=&limit=` (no parameters = previous behavior)
+  - `GET /incidents/{id}/events|detections|options|recovery|actions`
+  - `GET /components`, `GET /stats`
+- **Integration fixes.**
+  - The investigation report's extra fields (confidence, at-risk components and services, limitations, …) are now accepted and kept.
+  - When the investigation has no `entry_point`, containment gets the first affected component instead; this is recorded in `containment_entry_point_fallback`.
+  - Faults (which skip investigation) send recovery a minimal investigation built from the detection; it is stored as `recovery_context`.
+
+Run the whole stack locally with `python scripts/dev_stack.py` from the repository root. Replay simulated data with `python scripts/replay_to_control.py`.
 
 Supported `source` values are `city_system`, `police`, `mda`, and `waze`. Batch requests are JSON arrays of records using the same shape:
 

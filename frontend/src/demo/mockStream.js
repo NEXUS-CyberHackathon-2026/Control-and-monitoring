@@ -1,5 +1,5 @@
 
-import { assets } from './assets';
+import { assets } from '../data/assets';
 
 let eventCounter = 0;
 

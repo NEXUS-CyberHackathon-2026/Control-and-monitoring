@@ -1,0 +1,260 @@
+{
+  "trained_windows": 9662,
+  "labels": {
+    "attack": 3903,
+    "fault": 2984,
+    "normal": 2775
+  },
+  "train_runs": [
+    [
+      1,
+      "default"
+    ],
+    [
+      1,
+      "sparse"
+    ],
+    [
+      2,
+      "default"
+    ],
+    [
+      2,
+      "sparse"
+    ],
+    [
+      3,
+      "default"
+    ],
+    [
+      3,
+      "sparse"
+    ],
+    [
+      4,
+      "default"
+    ],
+    [
+      4,
+      "sparse"
+    ],
+    [
+      5,
+      "normal_only"
+    ],
+    [
+      6,
+      "normal_only"
+    ],
+    [
+      7,
+      "faults_only"
+    ],
+    [
+      8,
+      "faults_only"
+    ],
+    [
+      9,
+      "attacks_only"
+    ],
+    [
+      10,
+      "attacks_only"
+    ]
+  ],
+  "minutes_per_run": 120,
+  "window_step_seconds": 10,
+  "algorithms": [
+    "RandomForestClassifier(300, balanced_subsample)",
+    "IsolationForest(300)"
+  ],
+  "evaluation": {
+    "ml_only": {
+      "confusion": {
+        "normal->normal": 1066,
+        "fault->normal": 8,
+        "fault->fault": 1104,
+        "fault->attack": 14,
+        "attack->normal": 7,
+        "attack->fault": 3,
+        "attack->attack": 1250
+      },
+      "accuracy": 0.9907,
+      "normal": {
+        "precision": 0.986,
+        "recall": 1.0,
+        "f1": 0.993,
+        "n": 1066
+      },
+      "fault": {
+        "precision": 0.997,
+        "recall": 0.98,
+        "f1": 0.989,
+        "n": 1126
+      },
+      "attack": {
+        "precision": 0.989,
+        "recall": 0.992,
+        "f1": 0.99,
+        "n": 1260
+      },
+      "macro_f1": 0.9907
+    },
+    "rules_only": {
+      "confusion": {
+        "normal->normal": 98,
+        "normal->fault": 143,
+        "normal->attack": 113,
+        "fault->normal": 12,
+        "fault->fault": 291,
+        "fault->attack": 73,
+        "attack->normal": 82,
+        "attack->fault": 144,
+        "attack->attack": 195
+      },
+      "accuracy": 0.5074,
+      "normal": {
+        "precision": 0.51,
+        "recall": 0.277,
+        "f1": 0.359,
+        "n": 354
+      },
+      "fault": {
+        "precision": 0.503,
+        "recall": 0.774,
+        "f1": 0.61,
+        "n": 376
+      },
+      "attack": {
+        "precision": 0.512,
+        "recall": 0.463,
+        "f1": 0.486,
+        "n": 421
+      },
+      "macro_f1": 0.485
+    },
+    "hybrid": {
+      "confusion": {
+        "normal->normal": 352,
+        "normal->fault": 2,
+        "fault->normal": 3,
+        "fault->fault": 361,
+        "fault->attack": 12,
+        "attack->normal": 1,
+        "attack->fault": 5,
+        "attack->attack": 415
+      },
+      "accuracy": 0.98,
+      "normal": {
+        "precision": 0.989,
+        "recall": 0.994,
+        "f1": 0.992,
+        "n": 354
+      },
+      "fault": {
+        "precision": 0.981,
+        "recall": 0.96,
+        "f1": 0.97,
+        "n": 376
+      },
+      "attack": {
+        "precision": 0.972,
+        "recall": 0.986,
+        "f1": 0.979,
+        "n": 421
+      },
+      "macro_f1": 0.9803
+    },
+    "isolation_forest_mean_anomaly": {
+      "normal": 0.6,
+      "fault": 0.931,
+      "attack": 0.93
+    },
+    "test_runs": [
+      [
+        101,
+        "default"
+      ],
+      [
+        102,
+        "sparse"
+      ],
+      [
+        103,
+        "faults_only"
+      ],
+      [
+        104,
+        "attacks_only"
+      ],
+      [
+        105,
+        "normal_only"
+      ]
+    ],
+    "test_windows": 3452
+  },
+  "top_features": [
+    [
+      "success_external_no_mfa",
+      0.0953
+    ],
+    [
+      "components_with_problems",
+      0.0931
+    ],
+    [
+      "status_degraded",
+      0.0788
+    ],
+    [
+      "heartbeat_unknown_message",
+      0.0774
+    ],
+    [
+      "uncommon_port_flows",
+      0.0702
+    ],
+    [
+      "events",
+      0.0488
+    ],
+    [
+      "warnings",
+      0.0353
+    ],
+    [
+      "heartbeat_unsafe_green",
+      0.0315
+    ],
+    [
+      "max_waze_level",
+      0.0295
+    ],
+    [
+      "failed_external",
+      0.0294
+    ],
+    [
+      "max_ports_per_src",
+      0.0275
+    ],
+    [
+      "timeout_ratio",
+      0.0246
+    ],
+    [
+      "net_timeout",
+      0.0245
+    ],
+    [
+      "waze_heavy",
+      0.0231
+    ],
+    [
+      "net_failed",
+      0.0223
+    ]
+  ]
+}

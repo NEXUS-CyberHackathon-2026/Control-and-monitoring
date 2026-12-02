@@ -128,3 +128,9 @@ class DetectionReport(BaseModel):
     missing_information: list[str]
     reasoning: str
     recommended_next_step: Literal["investigation", "maintenance", "monitor", "none", "check_data_flow"]
+
+
+class DetectionFull(BaseModel):
+    """POST /detect/full – החוזה (בדיוק כמו /detect) + הדוח המלא (כמו /detect/analysis) מאותה הרצה."""
+    detection: Detection
+    analysis: DetectionReport

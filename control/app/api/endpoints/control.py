@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request, WebSocket, WebSocketDisconnect, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, WebSocket, WebSocketDisconnect, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.dependencies import get_orchestration_service
@@ -39,8 +39,25 @@ async def retry_recovery(
 
 
 @router.get("/incidents", response_model=list[ManagedIncident])
-def list_managed_incidents(request: Request) -> list[ManagedIncident]:
-    return request.app.state.orchestration.state.list_incidents()
+def list_managed_incidents(
+    request: Request,
+    response: Response,
+    status_filter: str | None = Query(None, alias="status"),
+    verdict: str | None = None,
+    updated_since: datetime | None = None,
+    offset: int = Query(0, ge=0),
+    limit: int | None = Query(None, ge=1, le=2000),
+) -> list[ManagedIncident]:
+    """בלי פרמטרים – בדיוק כמו קודם (כל האירועים). B4: סינון ודפדוף אופציונליים."""
+    incidents = request.app.state.orchestration.state.list_incidents()
+    if status_filter:
+        incidents = [i for i in incidents if i.status.value == status_filter]
+    if verdict:
+        incidents = [i for i in incidents if i.detection.verdict.value == verdict]
+    if updated_since:
+        incidents = [i for i in incidents if (i.updated_at or i.created_at) >= updated_since]
+    response.headers["X-Total-Count"] = str(len(incidents))
+    return incidents[offset:offset + limit if limit else None]
 
 
 @router.get("/incidents/{incident_id}", response_model=ManagedIncident)

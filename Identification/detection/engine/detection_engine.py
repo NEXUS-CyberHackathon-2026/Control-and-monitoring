@@ -1,6 +1,7 @@
 """המנוע המרכזי: מחבר את כל השלבים לבקשה אחת.
 
-intake → (lateral, anomaly, fault, correlation) → חוקי ממצאים → clusters → הקשר חיצוני → החלטה → תשובה
+intake → (lateral, anomaly, fault, correlation) → חוקי ממצאים → clusters → הקשר חיצוני → החלטה
+       → מודל חישובי (Random Forest + Isolation Forest) → איחוד (fusion) → תשובה
 
 כל הקבצים (assets, baseline, חוקים) נטענים פעם אחת ב-from_config ונשמרים לקריאה בלבד.
 analyze() לא שומר שום מצב בין בקשות – כל קריאה בונה את כל אובייקטי העבודה מחדש.
@@ -18,6 +19,8 @@ from engine.correlation_engine import CorrelationEngine
 from engine.decision_engine import DecisionEngine
 from engine.fault_detection import FaultDetector
 from engine.lateral_movement import LateralMovementDetector
+from engine.ml.fusion import fuse
+from engine.ml.model import MLClassifier
 from engine.models import unique
 from services.baseline_manager import Baseline
 from services.component_graph import ComponentGraph
@@ -39,8 +42,10 @@ class DetectionOutcome:
 
 
 class DetectionEngine:
-    def __init__(self, graph: ComponentGraph, baseline: Baseline, rules: RuleSet):
+    def __init__(self, graph: ComponentGraph, baseline: Baseline, rules: RuleSet,
+                 ml: MLClassifier | None = None):
         self.graph = graph
+        self.ml = ml
         self.baseline = baseline
         self.rules = rules
         policy = rules.section("policy")
@@ -59,11 +64,12 @@ class DetectionEngine:
 
     @classmethod
     def from_config(cls, assets_path: Path = config.ASSETS_PATH, baseline_path: Path = config.BASELINE_PATH,
-                    rules_dir: Path = config.RULES_DIR) -> "DetectionEngine":
+                    rules_dir: Path = config.RULES_DIR, use_ml: bool = config.USE_ML,
+                    ml_path: Path = config.ML_MODEL_PATH) -> "DetectionEngine":
         rules = RuleSet(rules_dir)
         graph = ComponentGraph.from_file(assets_path, rules.section("policy"))
         baseline = Baseline.from_file(baseline_path, graph)
-        return cls(graph, baseline, rules)
+        return cls(graph, baseline, rules, MLClassifier.load(ml_path) if use_ml else None)
 
     # ------------------------------------------------------------------
     def analyze(self, window_start, window_end, raw_events: list) -> DetectionOutcome:
@@ -107,6 +113,27 @@ class DetectionEngine:
         report = builder.build_report(detection_id, (start, end), decision, reason, results, context,
                                       intake.to_dict(), missing,
                                       EventIndex(events, self.graph, self.external_sources))
+
+        # 7. מודל חישובי ואיחוד עם החוקים
+        if self.ml is not None and 0 < len(events) < config.ML_MIN_EVENTS:
+            report["analysis"]["ml"] = {"skipped": f"only {len(events)} events in window "
+                                                  f"(model needs ≥ {config.ML_MIN_EVENTS}); rules decided alone"}
+        elif self.ml is not None and events:
+            ml_result = self.ml.predict(events, self.graph.component_by_ip)
+            contract = fuse(contract, ml_result, self.graph, config.ML_OVERRIDE_PROBABILITY)
+            report["analysis"]["ml"] = ml_result.to_dict()
+            report["analysis"]["fusion"] = {"rules_verdict": report["verdict"], "final_verdict": contract["verdict"],
+                                            "final_confidence": contract["confidence"]}
+            if contract["verdict"] != report["verdict"]:
+                report["verdict"] = contract["verdict"]
+                report["confidence"] = contract["confidence"]
+                report["status"] = {"attack": "attack_suspected", "fault": "fault_detected",
+                                    "normal": "needs_review"}[contract["verdict"]]
+                report["affected_components"] = contract["components"]
+                report["recommended_next_step"] = {"attack": "investigation", "fault": "maintenance",
+                                                   "normal": "monitor"}[contract["verdict"]]
+            report["confidence"] = contract["confidence"]
+            report["reasoning"] = contract["reason"]
         return DetectionOutcome(contract=contract, report=report)
 
     @staticmethod

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS — Processing & Anomaly Dashboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --band: rgba(102,102,102,.14);
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac;
+  --critical: #dc3c3d; --warning: #fbb315; --good: #0aac23; --serious: #f18a59;
+  --seq-0: #f3f8fe; --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #1b64be; --seq-6: #0e3d7e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --band: rgba(156,156,156,.18);
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b;
+    --seq-0: #1d2430; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --band: rgba(156,156,156,.18);
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b;
+  --seq-0: #1d2430; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; margin-bottom: 16px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+.sub { color: var(--text-secondary); font-size: 13px; }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+.card { background: var(--surface-1); border-radius: 10px; padding: 16px; grid-column: span 12; min-width: 0;
+  box-shadow: 0 0 0 1px var(--grid); }
+.span-6 { grid-column: span 6; } .span-4 { grid-column: span 4; } .span-3 { grid-column: span 3; }
+@media (max-width: 1000px) { .span-6, .span-4, .span-3 { grid-column: span 12; } }
+.kpi .v { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--text-secondary); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 4px; color: var(--text-secondary); font-size: 12px; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+  background: var(--c); margin-right: 6px; vertical-align: -1px; }
+.legend .dot::before { border-radius: 50%; }
+.legend .bandkey::before { background: var(--band); }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.axis text { fill: var(--text-secondary); font-size: 11px; }
+.gridline { stroke: var(--grid); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.18), 0 0 0 1px var(--grid);
+  white-space: nowrap; z-index: 5; display: none; }
+.tip b { font-weight: 600; } .tip .row { display: flex; gap: 10px; justify-content: space-between; }
+.tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 4px; }
+select, button { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--grid);
+  background: var(--surface-1); color: var(--text-primary); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--text-secondary); font-weight: 500; border-bottom: 1px solid var(--grid); padding: 6px 8px; }
+td { border-bottom: 1px solid var(--grid); padding: 5px 8px; vertical-align: top; }
+.scroll { max-height: 360px; overflow: auto; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 10px; font-size: 11.5px;
+  border: 1px solid var(--grid); }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); display: inline-block; }
+.heat td { padding: 0; border: 2px solid var(--surface-1); height: 18px; min-width: 6px; }
+.heat th { padding: 0 8px 0 0; border: 0; white-space: nowrap; font-size: 11.5px; }
+.muted { color: var(--text-secondary); }
+.empty { color: var(--text-secondary); padding: 24px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <header>
+    <h1>NEXUS · Processing &amp; Anomaly Dashboard</h1>
+    <span class="sub" id="window">—</span>
+    <span class="sub" id="mode"></span>
+  </header>
+
+  <div class="grid">
+    <div class="card kpi span-3"><div class="v" id="k-events">—</div><div class="l">events processed</div></div>
+    <div class="card kpi span-3"><div class="v" id="k-anoms">—</div><div class="l">anomalies flagged</div></div>
+    <div class="card kpi span-3"><div class="v" id="k-degraded">—</div><div class="l">components not OK</div></div>
+    <div class="card kpi span-3"><div class="v" id="k-ext">—</div><div class="l">external IPs seen</div></div>
+
+    <div class="card span-6">
+      <h2>Event volume by category</h2><div class="sub">Events per time bucket, stacked</div>
+      <div class="legend" id="lg-volume"></div><div class="chart" id="c-volume"></div>
+    </div>
+    <div class="card span-6" id="card-labels">
+      <h2>Ground truth (generator labels)</h2><div class="sub">Shown only for labeled datasets: events per bucket by label</div>
+      <div class="legend" id="lg-labels"></div><div class="chart" id="c-labels"></div>
+    </div>
+
+    <div class="card span-6">
+      <h2>Security signals</h2><div class="sub">Counts per time bucket</div>
+      <div class="legend" id="lg-security"></div><div class="chart" id="c-security"></div>
+    </div>
+    <div class="card span-6">
+      <h2>Data sent to external IPs (MB)</h2><div class="sub">Exfiltration and offsite backup both show here — check the destination in the flows table</div>
+      <div class="chart" id="c-exfil"></div>
+    </div>
+
+    <div class="card">
+      <h2>Metric explorer: EWMA control chart</h2>
+      <div class="sub">Line = reported value · shaded band = expected ± threshold·σ · ⚠ markers = values outside the band</div>
+      <div class="controls">
+        <label>Metric <select id="sel-metric"></select></label>
+        <label>Component <select id="sel-comp"></select></label>
+      </div>
+      <div class="legend" id="lg-metric"></div><div class="chart" id="c-metric"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where and when: anomalies per component</h2><div class="sub" id="heat-sub">Darker = more anomalies in that interval</div>
+      <div class="scroll" id="c-heat" style="max-height:none"></div>
+    </div>
+
+    <div class="card span-6">
+      <h2>Recent anomalies</h2>
+      <div class="controls"><label>Kind <select id="sel-kind"><option value="">all</option></select></label></div>
+      <div class="scroll"><table id="t-anoms"></table></div>
+    </div>
+    <div class="card span-6">
+      <h2>Components</h2>
+      <div class="scroll"><table id="t-comps"></table></div>
+    </div>
+    <div class="card span-6">
+      <h2>Network flows</h2><div class="sub">Grouped by source → destination:port. Flows not on the routine list are marked</div>
+      <div class="scroll"><table id="t-flows"></table></div>
+    </div>
+    <div class="card span-6">
+      <h2>External IPs and accounts</h2>
+      <div class="scroll"><table id="t-ips"></table></div>
+      <div class="scroll" style="margin-top:12px"><table id="t-users"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* DATA: הקובץ נכתב עם נתונים מוטמעים (מצב offline) או שואב מ-/analytics/charts (מצב חי) */
+window.__NEXUS_DATA__ = /*__NEXUS_DATA__*/null;
+
+const css = n => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(n).trim();
+const CATS = [["telemetry","Telemetry","--series-1"],["network","Network","--series-2"],["auth","Auth","--series-3"],
+              ["change","Config / content change","--series-4"],["external","External reports","--series-5"]];
+const LABELS = [["label_normal","Normal","--series-1"],["label_attack","Attack","--series-2"],["label_fault","Fault","--series-3"]];
+const SEC = [["login_failed","Failed logins","--series-1"],["network_failed","Failed connections","--series-2"],
+             ["changes","Config/content changes","--series-3"],["external_logins","External logins","--series-4"]];
+const fmtT = t => t ? t.slice(11, 19) : "";
+const fmtN = v => v == null ? "—" : (Math.abs(v) >= 1e6 ? (v/1e6).toFixed(1)+"M" : Math.abs(v) >= 1e4 ? (v/1e3).toFixed(0)+"k" : (+v).toLocaleString(undefined,{maximumFractionDigits:2}));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+
+function legend(id, items, extra) {
+  document.getElementById(id).innerHTML = items.map(([, label, c]) => `<span style="--c:var(${c})">${esc(label)}</span>`).join("") + (extra || "");
+}
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+/* מסגרת משותפת: צירים, קווי רשת, tooltip */
+function frame(container, rows, maxY, H = 220) {
+  container.innerHTML = "";
+  const W = Math.max(container.clientWidth, 320), m = {l: 44, r: 12, t: 8, b: 24};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, height: H, role: "img"}, container);
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const top = niceMax(maxY);
+  const y = v => m.t + ih - (v / top) * ih;
+  const x = i => m.l + (rows.length <= 1 ? iw / 2 : (i / (rows.length - 1)) * iw);
+  const ax = el("g", {class: "axis"}, svg);
+  for (let k = 0; k <= 4; k++) {
+    const v = top * k / 4, yy = y(v);
+    el("line", {x1: m.l, x2: W - m.r, y1: yy, y2: yy, class: "gridline"}, ax);
+    el("text", {x: m.l - 6, y: yy + 4, "text-anchor": "end"}, ax).textContent = fmtN(v);
+  }
+  const ticks = Math.min(6, rows.length);
+  for (let k = 0; k < ticks; k++) {
+    const i = Math.round(k * (rows.length - 1) / Math.max(ticks - 1, 1));
+    el("text", {x: x(i), y: H - 6, "text-anchor": "middle"}, ax).textContent = fmtT(rows[i]?.t);
+  }
+  const tip = document.createElement("div"); tip.className = "tip"; container.appendChild(tip);
+  return {svg, W, H, m, iw, ih, x, y, top, tip};
+}
+function hover(f, rows, render, onIndex) {
+  const line = el("line", {y1: f.m.t, y2: f.H - f.m.b, stroke: css("--text-secondary"), "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden"}, f.svg);
+  const hit = el("rect", {x: f.m.l, y: f.m.t, width: f.iw, height: f.ih, fill: "transparent"}, f.svg);
+  hit.addEventListener("mousemove", ev => {
+    const r = f.svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (f.W / r.width);
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - f.m.l) / f.iw * (rows.length - 1))));
+    const xx = f.x(i); line.setAttribute("x1", xx); line.setAttribute("x2", xx); line.setAttribute("visibility", "visible");
+    f.tip.innerHTML = render(rows[i], i); f.tip.style.display = "block";
+    const left = (xx / f.W) * r.width; f.tip.style.left = Math.min(left + 12, r.width - f.tip.offsetWidth - 4) + "px"; f.tip.style.top = "8px";
+    if (onIndex) onIndex(i);
+  });
+  hit.addEventListener("mouseleave", () => { f.tip.style.display = "none"; line.setAttribute("visibility", "hidden"); if (onIndex) onIndex(null); });
+}
+const tipRows = (row, series) => `<b>${esc(row.t?.replace("T"," ").replace("Z"," UTC"))}</b>` +
+  series.map(([k, label, c]) => `<div class="row"><span><span class="sw" style="--c:var(${c})"></span>${esc(label)}</span><b>${fmtN(row[k] ?? 0)}</b></div>`).join("");
+
+function stacked(id, rows, series) {
+  const c = document.getElementById(id);
+  if (!rows.length) { c.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const totals = rows.map(r => series.reduce((s, [k]) => s + (r[k] || 0), 0));
+  const f = frame(c, rows, Math.max(...totals, 1));
+  const bw = Math.max(1, f.iw / rows.length - 2);
+  const g = el("g", {}, f.svg);
+  rows.forEach((r, i) => {
+    let acc = 0;
+    series.forEach(([k, , col]) => {
+      const v = r[k] || 0; if (!v) return;
+      const y0 = f.y(acc), y1 = f.y(acc + v); acc += v;
+      el("rect", {x: f.x(i) - bw / 2, y: y1, width: bw, height: Math.max(0, y0 - y1 - (bw > 3 ? 1 : 0)), fill: css(col), rx: bw > 6 ? 2 : 0}, g);
+    });
+  });
+  hover(f, rows, row => tipRows(row, series));
+}
+function lines(id, rows, series, H) {
+  const c = document.getElementById(id);
+  if (!rows.length) { c.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  const max = Math.max(1, ...rows.flatMap(r => series.map(([k]) => r[k] || 0)));
+  const f = frame(c, rows, max, H);
+  series.forEach(([k, , col]) => {
+    const d = rows.map((r, i) => `${i ? "L" : "M"}${f.x(i).toFixed(1)},${f.y(r[k] || 0).toFixed(1)}`).join("");
+    el("path", {d, fill: "none", stroke: css(col), "stroke-width": 2, "stroke-linejoin": "round"}, f.svg);
+  });
+  hover(f, rows, row => tipRows(row, series));
+}
+
+/* EWMA control chart: ערך + פס צפוי + סימון חריגות */
+function controlChart(id, pts) {
+  const c = document.getElementById(id);
+  if (!pts.length) { c.innerHTML = '<div class="empty">No points for this selection</div>'; return; }
+  const vals = pts.flatMap(p => [p.v, p.upper]);
+  const minV = Math.min(0, ...pts.map(p => Math.min(p.v, p.lower)));
+  const shift = minV < 0 ? -minV : 0;
+  const rows = pts.map(p => ({...p, v_: p.v + shift, u_: p.upper + shift, l_: Math.max(p.lower + shift, 0)}));
+  const f = frame(c, rows, Math.max(...vals) + shift, 260);
+  if (shift) f.svg.querySelectorAll(".axis text").forEach(t => { if (t.getAttribute("text-anchor") === "end") { const n = parseFloat(t.textContent); if (!isNaN(n)) t.textContent = fmtN(n - shift); } });
+  const up = rows.map((r, i) => `${i ? "L" : "M"}${f.x(i).toFixed(1)},${f.y(r.u_).toFixed(1)}`).join("");
+  const lo = rows.map((r, i) => `L${f.x(rows.length - 1 - i).toFixed(1)},${f.y(rows[rows.length - 1 - i].l_).toFixed(1)}`).join("");
+  el("path", {d: up + lo + "Z", fill: css("--band"), stroke: "none"}, f.svg);
+  el("path", {d: rows.map((r, i) => `${i ? "L" : "M"}${f.x(i).toFixed(1)},${f.y(r.v_).toFixed(1)}`).join(""), fill: "none", stroke: css("--series-1"), "stroke-width": 2, "stroke-linejoin": "round"}, f.svg);
+  rows.forEach((r, i) => { if (r.anomaly) {
+    el("circle", {cx: f.x(i), cy: f.y(r.v_), r: 5, fill: css("--critical"), stroke: css("--surface-1"), "stroke-width": 2}, f.svg);
+  }});
+  hover(f, rows, r => `<b>${esc(r.t.replace("T"," ").replace("Z"," UTC"))}</b>
+    <div class="row"><span>Value</span><b>${fmtN(r.v)}</b></div>
+    <div class="row"><span>Expected (EWMA)</span><b>${fmtN(r.expected)}</b></div>
+    <div class="row"><span>Band</span><b>${fmtN(r.lower)} … ${fmtN(r.upper)}</b></div>
+    ${r.anomaly ? '<div class="row"><span>⚠ Anomaly</span><b>outside band</b></div>' : ""}
+    <div class="row muted"><span>event</span><span>${esc(r.event_id || "")}</span></div>`);
+}
+
+function heatmap(h) {
+  const c = document.getElementById("c-heat");
+  if (!h || !h.times.length) { c.innerHTML = '<div class="empty">No data yet</div>'; return; }
+  document.getElementById("heat-sub").textContent = `Darker = more anomalies in each ${h.resolution_seconds}s interval · hover a cell for counts`;
+  const max = Math.max(1, ...h.anomalies.flat());
+  const step = Math.max(1, Math.ceil(h.times.length / 120));   // לא יותר מ-120 עמודות
+  const cols = []; for (let i = 0; i < h.times.length; i += step) cols.push(i);
+  const shade = v => v === 0 ? "var(--seq-0)" : `var(--seq-${Math.min(6, 1 + Math.floor(5 * v / max))})`;
+  let html = '<table class="heat"><tbody>';
+  h.components.forEach((comp, ci) => {
+    html += `<tr><th>${esc(comp)}</th>` + cols.map(i => {
+      let a = 0, e = 0; for (let j = i; j < Math.min(i + step, h.times.length); j++) { a += h.anomalies[j][ci]; e += h.events[j][ci]; }
+      return `<td style="background:${shade(a)}" title="${esc(comp)} · ${fmtT(h.times[i])} · ${a} anomalies / ${e} events"></td>`;
+    }).join("") + "</tr>";
+  });
+  html += `<tr><th></th>${cols.map((i, k) => `<th class="muted" style="font-size:10px">${k % Math.ceil(cols.length / 8) === 0 ? fmtT(h.times[i]).slice(0, 5) : ""}</th>`).join("")}</tr>`;
+  c.innerHTML = html + "</tbody></table>";
+}
+
+const KIND_COLOR = {metric_spike: "--serious", rate_spike: "--warning", novelty: "--series-1", rule: "--critical"};
+function tables(d) {
+  const kind = document.getElementById("sel-kind").value;
+  const an = d.anomalies.filter(a => !kind || a.kind === kind).slice(0, 300);
+  document.getElementById("t-anoms").innerHTML = "<tr><th>Time</th><th>Kind</th><th>Component</th><th>Score</th><th>What</th></tr>" +
+    (an.map(a => `<tr><td>${fmtT(a.time)}</td><td><span class="badge" style="--c:var(${KIND_COLOR[a.kind] || "--series-1"})"><i></i>${esc(a.kind)}</span></td>
+      <td>${esc(a.component_id || "—")}</td><td>${a.score.toFixed(2)}</td><td>${esc(a.message)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">None</td></tr>');
+  const st = s => ({ok: "--good", up: "--good", degraded: "--warning", error: "--serious", down: "--critical"}[s] || "--text-secondary");
+  document.getElementById("t-comps").innerHTML = "<tr><th>Component</th><th>Type</th><th>Status</th><th>Events</th><th>Anomalies</th><th>Last metrics</th></tr>" +
+    d.overview.components.map(c => `<tr><td>${esc(c.component_id)}</td><td>${esc(c.type || "")}</td>
+      <td><span class="badge" style="--c:var(${st(c.status)})"><i></i>${esc(c.status)}</span></td><td>${c.events}</td><td>${c.anomalies}</td>
+      <td class="muted">${Object.entries(c.last_metrics || {}).map(([k, v]) => `${esc(k)}=${fmtN(v)}`).join(" · ")}</td></tr>`).join("");
+  document.getElementById("t-flows").innerHTML = "<tr><th>Source</th><th>Destination</th><th>Port</th><th>Count</th><th>Bytes</th><th>Failed</th><th></th></tr>" +
+    d.network.edges.slice(0, 200).map(e => `<tr><td>${esc(e.source)}</td><td>${esc(e.target)}</td><td>${esc(e.port)}</td><td>${e.count}</td>
+      <td>${fmtN(e.bytes)}</td><td>${e.failed}</td><td>${e.known ? '<span class="muted">routine</span>' : '<span class="badge" style="--c:var(--warning)"><i></i>not routine</span>'}</td></tr>`).join("");
+  document.getElementById("t-ips").innerHTML = "<tr><th>External IP</th><th>Events</th><th>Failed logins</th><th>OK logins</th><th>Bytes out</th></tr>" +
+    (d.overview.external_ips.map(r => `<tr><td>${esc(r.ip)}</td><td>${r.events || 0}</td><td>${r.logins_failed || 0}</td><td>${r.logins_ok || 0}</td><td>${fmtN(r.bytes_out || 0)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">None</td></tr>');
+  document.getElementById("t-users").innerHTML = "<tr><th>Account</th><th>Successful</th><th>Failed</th><th>From external IP</th></tr>" +
+    d.overview.users.map(u => `<tr><td>${esc(u.user)}</td><td>${u.success || 0}</td><td>${u.failed || 0}</td><td>${u.external || 0}</td></tr>`).join("");
+}
+
+let DATA = null;
+function fillSelect(sel, options, keep) {
+  const cur = sel.value; sel.innerHTML = options.map(o => `<option>${esc(o)}</option>`).join("");
+  if (keep && options.includes(cur)) sel.value = cur;
+}
+function renderMetric() {
+  const metric = document.getElementById("sel-metric").value, comp = document.getElementById("sel-comp").value;
+  const s = (DATA.metrics[metric]?.series || []).find(x => x.component_id === comp);
+  const pts = s ? s.points : [];
+  const n = pts.filter(p => p.anomaly).length;
+  document.getElementById("lg-metric").innerHTML = `<span style="--c:var(--series-1)">${esc(metric)} (${esc(DATA.metrics[metric]?.unit || "")})</span>
+    <span class="bandkey">expected band</span><span class="dot" style="--c:var(--critical)">⚠ anomaly (${n})</span>`;
+  controlChart("c-metric", pts);
+}
+function onMetricChange() {
+  const metric = document.getElementById("sel-metric").value;
+  fillSelect(document.getElementById("sel-comp"), (DATA.metrics[metric]?.series || []).map(s => s.component_id), true);
+  renderMetric();
+}
+function render(d) {
+  DATA = d;
+  const o = d.overview;
+  document.getElementById("window").textContent = o.window.start ? `${o.window.start.replace("T"," ")} → ${o.window.end.replace("T"," ")} · bucket ${o.window.bucket_seconds}s` : "waiting for events…";
+  document.getElementById("k-events").textContent = fmtN(o.totals.events);
+  document.getElementById("k-anoms").textContent = fmtN(o.totals.anomalies);
+  document.getElementById("k-degraded").textContent = o.components.filter(c => !["ok", "up", "unknown"].includes(c.status)).length;
+  document.getElementById("k-ext").textContent = o.external_ips.length;
+  legend("lg-volume", CATS); stacked("c-volume", d.volume, CATS);
+  const hasLabels = d.volume.some(r => LABELS.some(([k]) => r[k]));
+  document.getElementById("card-labels").style.display = hasLabels ? "" : "none";
+  if (hasLabels) { legend("lg-labels", LABELS); stacked("c-labels", d.volume, LABELS); }
+  legend("lg-security", SEC); lines("c-security", d.security, SEC);
+  lines("c-exfil", d.security, [["external_mb_out", "MB to external IPs", "--series-1"]], 180);
+  const metrics = Object.keys(d.metrics).filter(m => d.metrics[m].series.length);
+  fillSelect(document.getElementById("sel-metric"), metrics, true);
+  onMetricChange();
+  const kinds = [...new Set(d.anomalies.map(a => a.kind))];
+  const sk = document.getElementById("sel-kind"), cur = sk.value;
+  sk.innerHTML = '<option value="">all</option>' + kinds.map(k => `<option>${esc(k)}</option>`).join(""); sk.value = kinds.includes(cur) ? cur : "";
+  heatmap(d.heatmap); tables(d);
+}
+document.getElementById("sel-metric").addEventListener("change", onMetricChange);
+document.getElementById("sel-comp").addEventListener("change", renderMetric);
+document.getElementById("sel-kind").addEventListener("change", () => tables(DATA));
+addEventListener("resize", () => DATA && render(DATA));
+
+async function poll() {
+  try { const r = await fetch("/analytics/charts"); if (r.ok) render(await r.json()); } catch (e) { document.getElementById("mode").textContent = "live · connection error"; }
+}
+if (window.__NEXUS_DATA__) { document.getElementById("mode").textContent = "offline report"; render(window.__NEXUS_DATA__); }
+else { document.getElementById("mode").textContent = "live · refresh 5s"; poll(); setInterval(poll, 5000); }
+</script>
+</body>
+</html>

@@ -1,3 +1,6 @@
 requests
 fastapi
 uvicorn
+# לבדיקות בלבד (test_generator.py)
+pytest
+httpx

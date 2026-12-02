@@ -49,3 +49,14 @@ def test_analysis_endpoint():
     body = json.loads(config.SAMPLE_EVENTS_PATH.read_text(encoding="utf-8"))
     r = client.post("/detect/analysis", json=body)
     assert r.status_code == 200 and r.json()["entry_point"]["component_id"] == "mgmt-01"
+
+
+def test_detect_full_matches_detect_and_analysis():
+    from fastapi.testclient import TestClient
+    from main import app
+    import config, json
+    client = TestClient(app)
+    req = json.loads(config.SAMPLE_EVENTS_PATH.read_text(encoding="utf-8"))
+    full = client.post("/detect/full", json=req).json()
+    assert full["detection"] == client.post("/detect", json=req).json()
+    assert full["analysis"] == client.post("/detect/analysis", json=req).json()

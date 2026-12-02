@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.endpoints.approve import control_router as approve_control_router
 from app.api.endpoints.control import router as control_router
+from app.api.endpoints.history import router as history_router
 from app.api.endpoints.ingest import router as ingest_router
 from app.api.router import api_router
 from app.clients.factory import ServiceClients, create_clients
@@ -30,6 +31,7 @@ def create_app(
     application.include_router(ingest_router)
     application.include_router(approve_control_router)
     application.include_router(control_router)
+    application.include_router(history_router)
     application.include_router(api_router, prefix="/api/v1")
     return application
 

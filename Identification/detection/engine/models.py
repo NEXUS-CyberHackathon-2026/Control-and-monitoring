@@ -42,6 +42,9 @@ class Event:
     event_type: str
     actor: str | None
     details: dict[str, Any] = field(default_factory=dict)
+    # העשרה מה-Parser (event_examples.json): חומרת המקור ותגיות. לא חובה.
+    severity: str | None = None
+    tags: list[str] = field(default_factory=list)
 
     def get(self, path: str):
         """מחזיר ערך לפי נתיב: 'component_id' או 'details.user'. שדה חסר → None.
@@ -53,7 +56,7 @@ class Event:
             return (src if isinstance(src, str) and src else None) or self.component_id or self.actor
         if path.startswith("details."):
             return self.details.get(path[len("details."):])
-        if path in ("event_id", "source", "component_id", "event_type", "actor", "time"):
+        if path in ("event_id", "source", "component_id", "event_type", "actor", "time", "severity"):
             return getattr(self, path)
         return None
 

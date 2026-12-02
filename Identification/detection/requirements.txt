@@ -3,5 +3,9 @@ uvicorn>=0.29
 pydantic>=2.6
 PyYAML>=6.0
 networkx>=3.2
+# המודל החישובי (Random Forest + Isolation Forest). בלעדיהם השירות רץ עם החוקים בלבד
+scikit-learn>=1.4
+numpy>=1.26
+joblib>=1.3
 pytest>=8.0
 httpx>=0.27

@@ -1,6 +1,6 @@
 
-import CityMap from './components/CityMap';
-import ashdodMap from './data/ashdod.geojson?raw';
+import CityMap from '../components/CityMap';
+import ashdodMap from '../data/ashdod.geojson?raw';
 
 import {
     Shield,
@@ -8,22 +8,22 @@ import {
     ShieldAlert
 } from 'lucide-react';
 
-import { assets } from './data/assets';
-import { useLiveMonitor } from './hooks/useLiveMonitor';
-import MonitorCard from './components/MonitorCard';
-import IncidentCard from './components/IncidentCard';
+import { assets } from '../data/assets';
+import { useLiveMonitor } from './useLiveMonitor';
+import MonitorCard from '../components/MonitorCard';
+import IncidentCard from '../components/IncidentCard';
 
 import {
     mockIncidents,
     mockInvestigations,
     mockContainment
-} from './data/mockIncidents';
+} from './mockIncidents';
 
-import './App.css';
+import '../App.css';
 
 const mapData = JSON.parse(ashdodMap);
 
-function App() {
+function DemoApp() {
     const monitors = useLiveMonitor();
 
     // קביעת מצב הרכיב בהתאם לנתוני החקירה
@@ -154,4 +154,4 @@ function App() {
     );
 }
 
-export default App;
+export default DemoApp;

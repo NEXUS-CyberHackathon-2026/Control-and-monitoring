@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -35,40 +34,24 @@ def iso(t: datetime) -> str:
 
 
 class Replay:
-    """עוטף את gen עם שעון מדומה: tick אחד = שנייה אחת."""
+    """מריץ את ה-Simulator של gen בשעון מדומה: tick אחד = שנייה אחת."""
 
-    def __init__(self, seed: int):
+    def __init__(self, seed: int, only_normal: bool = False):
         sys.path.insert(0, str(GEN_DIR))
-        import gen  # noqa: PLC0415 – נטען רק כשצריך (דורש fastapi/uvicorn כמו gen עצמו)
+        from generator_config import Settings  # noqa: PLC0415 – נטען רק כשצריך
+        from simulator import Simulator  # noqa: PLC0415
 
-        self.gen = gen
-        self.clock = 0.0
-        random.seed(seed)
-        replay = self
-
-        class _FakeTime:
-            @staticmethod
-            def time():
-                return replay.clock
-
-        gen.time = _FakeTime
-        gen.now = lambda: T0 + timedelta(seconds=replay.clock)
-        gen.START = 0.0
+        settings = Settings(seed=seed)
+        if only_normal:   # בלי תקיפות ותקלות (תרחישים "חשודים אבל תקינים" נשארים – הם normal)
+            settings = Settings(seed=seed, demo_scenario=False, attack_scenario_probability=0,
+                                fault_scenario_probability=0)
+        self.simulator = Simulator(settings)
         self._next_id = 0
 
-    def tick(self, second: int, include=("normal", "fault", "attack")) -> list[tuple[dict, str]]:
-        """רשומות ה-RAW של שנייה אחת, כל אחת עם התווית שלה."""
-        g = self.gen
-        self.clock = float(second)
-        makers = {"normal": g.normal_events, "fault": g.fault_events, "attack": g.attack_events}
-        out = []
-        for label in include:
-            for r in makers[label]():
-                rec, lab = r if isinstance(r, tuple) else (r, label)
-                if rec["source"] == "city_system" and g.is_silent(rec["raw"].split()[1]):
-                    continue
-                out.append((rec, lab))
-        return out
+    def tick(self, second: int) -> list[tuple[dict, str]]:
+        """רשומות ה-RAW (כפי שנשלחות לבקרה) של שנייה אחת, כל אחת עם התווית שלה."""
+        events = self.simulator.step(T0 + timedelta(seconds=second))
+        return [(labeled.event.to_ingest_record(), labeled.label) for labeled in events]
 
     def parse(self, rec: dict) -> dict:
         self._next_id += 1
@@ -107,10 +90,10 @@ def _window(events: list[dict], end: datetime) -> list[dict]:
 
 
 def cmd_windows(args) -> int:
-    replay = Replay(args.seed)
+    replay = Replay(args.seed, only_normal=True)
     events = []
     for second in range(args.minutes * 60):
-        events += [replay.parse(rec) for rec, _ in replay.tick(second, include=("normal",))]
+        events += [replay.parse(rec) for rec, _ in replay.tick(second)]
     windows = []
     end = T0 + WINDOW
     while end <= T0 + timedelta(minutes=args.minutes):

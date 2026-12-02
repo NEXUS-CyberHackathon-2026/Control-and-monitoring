@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { assets } from '../data/assets';
-import { createMockEvent } from '../data/mockStream';
+import { createMockEvent } from './mockStream';
 
 const MAX_POINTS = 40;
 
