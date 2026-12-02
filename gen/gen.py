@@ -15,12 +15,12 @@ import uvicorn
 from fastapi import FastAPI
 
 # ===== הגדרות =====
-SEND = False                               # False = הדפסה למסך, True = שליחה לבקרה
+SEND = True                                # True = שליחה לבקרה, False = הדפסה למסך (בדיקה בלי בקרה)
 CTRL_URL = "http://localhost:8000/ingest"   # כתובת הבקרה
 GEN_PORT = 8001                             # הפורט של המחולל (לשם הבלימה שולחת /gen/action)
 TICK_SEC = 1                                # כל כמה שניות נשלח batch
-ATTACK_START_SEC = 300                     # התקיפה מתחילה 5 דק' אחרי ההפעלה (10:05 בתרחיש). לבדיקות: 30
-ATTACK_GAP_SEC = 60                        # מרווח בין שלבי התקיפה (10:05 → 10:07 → 10:08). לבדיקות: 10
+ATTACK_START_SEC = 5                       # התקיפה מתחילה 5 שניות אחרי ההפעלה, כדי שבדמו יקרה משהו מהר (בתרחיש המלא: 300)
+ATTACK_GAP_SEC = 10                        # מרווח בין שלבי התקיפה: התחברות → שינוי ברמזור ובשלט → דיווחים (בתרחיש המלא: 60)
 ATTACKER_IP = "185.220.101.7"               # IP חיצוני של התוקף
 LABELS_FILE = Path(__file__).parent / "labels.jsonl"   # התשובה הנכונה לכל רשומה — רק למדידה
 
