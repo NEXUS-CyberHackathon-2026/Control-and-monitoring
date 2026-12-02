@@ -7,7 +7,7 @@ def setup(monkeypatch):
     monkeypatch.setenv('NEXUS_APPROVAL_TOKEN', 'test-only')
     monkeypatch.setenv('GEN_DRY_RUN', '1')
     monkeypatch.setenv('NEXUS_AI_ENABLED', '0')
-    app = create_app(CONTRACTS_DIR, ASSETS_PATH)
+    app = create_app(CONTRACTS_DIR, ASSETS_PATH, single_proposal=True)
     return app, TestClient(app)
 
 

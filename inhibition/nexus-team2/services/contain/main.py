@@ -27,7 +27,7 @@ DEFAULT_PORT = 8005
 
 
 def create_app(contracts_dir: Path | None = None, assets_path: Path | None = None,
-               db_path: Path | None = None) -> FastAPI:
+               db_path: Path | None = None, single_proposal: bool = False) -> FastAPI:
     """
     בונה את האפליקציה. הקבצים נטענים כאן, פעם אחת.
     אפשר להעביר נתיבים אחרים, וזה מה שמאפשר לבדיקות לדמות קבצים חסרים.
@@ -43,8 +43,11 @@ def create_app(contracts_dir: Path | None = None, assets_path: Path | None = Non
         gen_client=GenClient(settings.gen_url, dry_run=settings.gen_dry_run),
         ai_advisor=advisor,
         db_path=db_path,
-        single_proposal=True,
-        policy=replace(DEFAULT_POLICY, ai_timeout_sec=12.0) if advisor else DEFAULT_POLICY,
+        # כמה חלופות לבחירת המפעיל (בידוד מול כיבוי וכו'), עם המלצה אחת מסומנת
+        single_proposal=single_proposal,
+        # G5 אושר מול המחולל: בידוד mgmt-01 מנתק את התוקף לגמרי (gen.py: isolate משתיק את mgmt-01)
+        policy=replace(DEFAULT_POLICY, full_stop_model_approved=True,
+                       **({"ai_timeout_sec": 12.0} if advisor else {})),
     )
     known_ids = set(service.assets)
 
