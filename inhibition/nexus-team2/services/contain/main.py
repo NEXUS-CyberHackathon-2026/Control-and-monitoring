@@ -43,6 +43,7 @@ def create_app(contracts_dir: Path | None = None, assets_path: Path | None = Non
         gen_client=GenClient(settings.gen_url, dry_run=settings.gen_dry_run),
         ai_advisor=advisor,
         db_path=db_path,
+        single_proposal=True,
         policy=replace(DEFAULT_POLICY, ai_timeout_sec=12.0) if advisor else DEFAULT_POLICY,
     )
     known_ids = set(service.assets)

@@ -85,8 +85,12 @@ class ContainService:
         ranker: OptionRanker | None = None,
         ai_advisor: AIAdvisor | None = None,
         db_path: Path | None = None,
+        single_proposal: bool = False,
     ) -> None:
         self.assets = assets
+        # The API publishes only the selected option; internal analysis keeps every candidate.
+        self._single_proposal = single_proposal
+        self._published: dict[str, tuple[str, str]] = {}
         self.policy = policy
         self.graph = DependencyGraph(assets)              # נבנה פעם אחת
         self.impact = ImpactAnalyzer(self.graph, policy)  # מטמון השפעות
@@ -119,6 +123,8 @@ class ContainService:
         with self._lock:
             if self.store.add_finding(finding) or finding.incident_id in self._needs_refresh:
                 state = self.store.get(finding.incident_id)
+                if self._single_proposal:
+                    self._invalidate_publication(state.incident_id)
                 self._recompute(state)
                 self._save(state)
                 self._needs_refresh.discard(state.incident_id)
@@ -127,10 +133,19 @@ class ContainService:
         """חקירה מלאה: מעדכנת את האירוע ומחזירה OPTIONS לפי החוזה."""
         with self._lock:
             state = self.store.set_investigation(investigation)
+            if self._single_proposal:
+                self._invalidate_publication(state.incident_id)
             result = self._recompute(state)
             self._save(state)
             self._needs_refresh.discard(state.incident_id)
+            if self._single_proposal and result["options"]:
+                oid = result["options"][0]["option_id"]
+                self._published[state.incident_id] = (oid, state.option_records[oid].fingerprint)
             return copy.deepcopy(result)
+
+    def _invalidate_publication(self, incident_id: str) -> None:
+        self._published.pop(incident_id, None)
+        self._session_approvals = {key for key in self._session_approvals if key[0] != incident_id}
 
     def get_options(self, incident_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -154,7 +169,11 @@ class ContainService:
             raise error(f"{incident_id} must be refreshed after restart")
         if option_id not in state.option_records:
             raise error(f"{option_id} is not a current option of {incident_id}")
-        return state, state.option_records[option_id]
+        record = state.option_records[option_id]
+        if self._single_proposal and (not record.recommended or
+                self._published.get(incident_id) != (option_id, record.fingerprint)):
+            raise error(f"{option_id} is not the current published recommendation of {incident_id}")
+        return state, record
 
     def get_option_version(self, incident_id: str, option_id: str) -> str:
         """הגרסה הנוכחית של חלופה. הבקרה יכולה להעביר אותה עם האישור (option_version)."""
@@ -258,7 +277,7 @@ class ContainService:
                 raise ExecutionNotAllowed("Persistent demo cannot send live actions")
             if mode == "approval":
                 approval = state.approvals.get(option_id)
-                if approval is None or (self._persistent and
+                if approval is None or ((self._persistent or self._single_proposal) and
                         (incident_id, option_id) not in self._session_approvals):
                     raise ExecutionNotAllowed(f"{option_id} has no approval in this session")
                 if approval.option_fingerprint != record.fingerprint:
@@ -329,7 +348,8 @@ class ContainService:
                 executable=o.executable, blocked_reason=o.blocked_reason)
             for o in ranked
         }
-        options = [self._to_contract(o, reasons, explanations, o is recommended) for o in ranked]
+        visible = ([recommended] if recommended is not None else []) if self._single_proposal else ranked
+        options = [self._to_contract(o, reasons, explanations, o is recommended) for o in visible]
         result = self._ordered({"incident_id": state.incident_id, "options": options}, self._top_keys)
         state.options = result
         return result
