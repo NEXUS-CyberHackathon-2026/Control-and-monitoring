@@ -93,6 +93,35 @@ class OrchestrationState:
             self._applied_actions[incident_id] = []
             return incident
 
+    def merge_into_open_incident(
+        self,
+        detection: Detection,
+        evidence_events: list[ParsedEvent],
+    ) -> tuple[ManagedIncident, bool] | None:
+        """תקרית פתוחה עם אותו verdict ורכיב משותף -> מעדכנים אותה במקום לפתוח חדשה.
+        תקרית שנסגרה: אם הזיהוי עדיין כולל ראיות שלה - מתעלמים; אם כל הראיות חדשות - תקרית חדשה.
+        מחזיר (התקרית, האם נוספו ראיות חדשות), או None אם צריך לפתוח תקרית חדשה."""
+        with self._lock:
+            for incident in self._incidents.values():
+                same_components = set(incident.detection.components) & set(detection.components) or (
+                    not incident.detection.components and not detection.components
+                )
+                if incident.detection.verdict != detection.verdict or not same_components:
+                    continue
+                known = {event.event_id for event in incident.events}
+                added = [event for event in evidence_events if event.event_id not in known]
+                if incident.status == IncidentPhase.RESOLVED:
+                    if len(added) < len(evidence_events):
+                        # הזיהוי עדיין נשען על ראיות של תקרית שנסגרה (הן עדיין בחלון הזמן) - מתעלמים
+                        return incident, False
+                    continue  # כל הראיות חדשות = תקיפה חדשה
+                updated = incident.model_copy(
+                    update={"detection": detection, "events": incident.events + added}
+                )
+                self._incidents[incident.incident_id] = updated
+                return updated, bool(added)
+            return None
+
     def get_incident(self, incident_id: str) -> ManagedIncident | None:
         with self._lock:
             return self._incidents.get(incident_id)

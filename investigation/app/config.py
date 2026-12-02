@@ -10,9 +10,9 @@ ASSETS_PATH = BASE_DIR / "assets.json"
 
 # Server configuration
 HOST = "0.0.0.0"
-PORT = 8003
+PORT = 8004
 CORRELATION_WINDOW_SECONDS = 300
 CORRELATION_MIN_SCORE = 3
 CRITICAL_SERVICES = {
     "emergency_priority"
-}
+}

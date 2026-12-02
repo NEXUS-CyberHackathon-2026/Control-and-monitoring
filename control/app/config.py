@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     assets_file: str = "assets.json"
     detection_window_minutes: int = Field(default=5, gt=0)
     recovery_attempt_limit: int = Field(default=3, gt=0)
+    # תקיפה: מחכים שיגיע שינוי (CONFIG_CHANGE/CONTENT_CHANGE) לפני שליחה למחקר, אבל לא יותר מזה
+    investigate_max_wait_seconds: int = Field(default=180, gt=0)
 
 
 @lru_cache

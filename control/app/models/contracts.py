@@ -75,6 +75,10 @@ class IncidentTimelineEntry(ContractModel):
 
 
 class Investigation(ContractModel):
+    # המחקר מחזיר שדות נוספים (confidence, at_risk_*, evidence, emergency_impact...)
+    # מקבלים אותם ומעבירים הלאה לבלימה, להתאוששות ולפרונט
+    model_config = ConfigDict(extra="allow")
+
     incident_id: str
     attack_type: str
     entry_point: str | None = None

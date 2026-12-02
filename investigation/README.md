@@ -53,7 +53,7 @@ Create a virtual environment using Python 3.12 and install the dependencies:
 
 ## Run the Service
 
-`python -m uvicorn app.main:app --host 0.0.0.0 --port 8003`
+`python -m uvicorn app.main:app --host 0.0.0.0 --port 8004`
 
 ## API Endpoints
 
@@ -114,7 +114,7 @@ Build:
 
 Run:
 
-`docker run --rm -p 127.0.0.1:8003:8003 nexus-investigation`
+`docker run --rm -p 127.0.0.1:8004:8004 nexus-investigation`
 
 ## Limitations
 
@@ -132,4 +132,4 @@ The service is intended for a controlled hackathon demonstration and is not prod
 
 ## Team
 
-NEXUS — Cyber Hackathon 2026, SCE.
+NEXUS — Cyber Hackathon 2026, SCE.

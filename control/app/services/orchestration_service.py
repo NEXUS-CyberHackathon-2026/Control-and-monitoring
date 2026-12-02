@@ -96,6 +96,16 @@ class OrchestrationService:
         evidence_events = [
             item for item in window_events if item.event_id in set(detection.evidence)
         ]
+        merged = self.state.merge_into_open_incident(detection, evidence_events)
+        if merged is not None:
+            # כבר יש תקרית פתוחה על אותם רכיבים: מוסיפים ראיות ולא פותחים תקרית חדשה
+            incident, has_new_evidence = merged
+            if has_new_evidence:
+                await self._publish_incident(incident)
+            if incident.status == IncidentPhase.DETECTED and self._ready_to_investigate(incident):
+                await self._start_investigation(incident)
+            return
+
         incident = self.state.create_incident(
             detection,
             evidence_events,
@@ -104,12 +114,9 @@ class OrchestrationService:
         await self._publish_incident(incident)
 
         if detection.verdict == DetectionVerdict.ATTACK:
-            investigating_incident = self.state.update_incident(
-                incident.incident_id,
-                status=IncidentPhase.INVESTIGATING,
-            )
-            await self._publish_incident(investigating_incident)
-            await self._investigate_and_contain(investigating_incident)
+            # מחקר רק כשהראיות מלאות; אחרת התקרית מחכה ב-detected ומתעדכנת באירועים הבאים
+            if self._ready_to_investigate(incident):
+                await self._start_investigation(incident)
         else:
             recovering_incident = self.state.update_incident(
                 incident.incident_id,
@@ -117,6 +124,23 @@ class OrchestrationService:
             )
             await self._publish_incident(recovering_incident)
             await self._recover(recovering_incident)
+
+    def _ready_to_investigate(self, incident: ManagedIncident) -> bool:
+        """יש כבר שינוי ברכיב (התוקף פעל), או שחיכינו מספיק זמן."""
+        has_change = any(
+            event.event_type in ("CONFIG_CHANGE", "CONTENT_CHANGE") for event in incident.events
+        )
+        waited = datetime.now(timezone.utc) - incident.created_at
+        return has_change or waited >= timedelta(seconds=self.settings.investigate_max_wait_seconds)
+
+    async def _start_investigation(self, incident: ManagedIncident) -> None:
+        # הסטטוס משתנה לפני ה-await, כדי ששני אירועים במקביל לא ישלחו את אותה תקרית פעמיים
+        investigating_incident = self.state.update_incident(
+            incident.incident_id,
+            status=IncidentPhase.INVESTIGATING,
+        )
+        await self._publish_incident(investigating_incident)
+        await self._investigate_and_contain(investigating_incident)
 
     async def approve_action(self, approval: ActionApproval) -> AppliedAction:
         incident = self.state.get_incident(approval.incident_id)
@@ -249,7 +273,7 @@ class OrchestrationService:
                 investigation=(
                     current_incident.investigation.model_dump(mode="json")
                     if current_incident.investigation
-                    else {}
+                    else self._fault_investigation(current_incident)
                 ),
                 applied_actions=self.state.list_applied_actions(current_incident.incident_id),
                 component_status=self.state.component_statuses(),
@@ -289,6 +313,29 @@ class OrchestrationService:
         if result is None:
             raise RuntimeError("Recovery service was not called")
         return result
+
+    def _fault_investigation(self, incident: ManagedIncident) -> dict:
+        """תקלה לא עוברת מחקר. בונים מהזיהוי את המינימום שההתאוששות צריכה."""
+        components = incident.detection.components
+        services = sorted({
+            service
+            for asset in self.state.assets
+            if asset.component_id in components
+            for service in asset.services
+        })
+        return {
+            "incident_id": incident.incident_id,
+            "attack_type": "fault",
+            "entry_point": components[0] if components else "unknown",
+            "affected_components": components,
+            "affected_services": services,
+            "severity": "low",
+            "timeline": [
+                {"time": event.time.isoformat(), "event_id": event.event_id, "what": event.event_type}
+                for event in incident.events
+            ],
+            "summary": incident.detection.reason,
+        }
 
     async def _publish_incident(self, incident: ManagedIncident) -> None:
         await self._publish(

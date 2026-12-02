@@ -15,12 +15,12 @@ import uvicorn
 from fastapi import FastAPI
 
 # ===== הגדרות =====
-SEND = False                                # False = הדפסה למסך, True = שליחה לבקרה
+SEND = False                               # False = הדפסה למסך, True = שליחה לבקרה
 CTRL_URL = "http://localhost:8000/ingest"   # כתובת הבקרה
 GEN_PORT = 8001                             # הפורט של המחולל (לשם הבלימה שולחת /gen/action)
 TICK_SEC = 1                                # כל כמה שניות נשלח batch
-ATTACK_START_SEC = 300                      # התקיפה מתחילה 5 דק' אחרי ההפעלה (10:05 בתרחיש). לבדיקות: 30
-ATTACK_GAP_SEC = 60                         # מרווח בין שלבי התקיפה (10:05 → 10:07 → 10:08). לבדיקות: 10
+ATTACK_START_SEC = 300                     # התקיפה מתחילה 5 דק' אחרי ההפעלה (10:05 בתרחיש). לבדיקות: 30
+ATTACK_GAP_SEC = 60                        # מרווח בין שלבי התקיפה (10:05 → 10:07 → 10:08). לבדיקות: 10
 ATTACKER_IP = "185.220.101.7"               # IP חיצוני של התוקף
 LABELS_FILE = Path(__file__).parent / "labels.jsonl"   # התשובה הנכונה לכל רשומה — רק למדידה
 
@@ -116,7 +116,8 @@ def normal_events():
         src = random.choice(["10.1.0.11", "10.2.0.21", "10.3.0.31"])
         ev.append(city("mgmt-01", "NETWORK", src=src, dst="10.0.0.5", bytes=random.randint(200, 2000)))
     if random.random() < 0.03:  # מפעיל מתחבר מהרשת הפנימית
-        ev.append(city("mgmt-01", "LOGIN", user="operator", src_ip="10.0.0.20", result="success"))
+        ev.append(city("mgmt-01", "LOGIN", actor="operator", user="operator", src_ip="10.0.0.20",
+                       result="success", after_failures=0))
 
     # מקורות חיצוניים — דיווחים שגרתיים
     if random.random() < 0.05:
@@ -176,14 +177,21 @@ def attack_events():
     # 10:05 — 5 ניסיונות כושלים מ-IP חיצוני, ואז התחברות מוצלחת לחשבון admin
     if step("login", S):
         for _ in range(5):
-            ev.append(city("mgmt-01", "LOGIN_FAILED", user="admin", src_ip=ATTACKER_IP, reason="bad_password"))
-        ev.append(city("mgmt-01", "LOGIN", user="admin", src_ip=ATTACKER_IP, result="success"))
+            ev.append(city("mgmt-01", "LOGIN_FAILED", actor="admin", user="admin", src_ip=ATTACKER_IP,
+                           reason="bad_password"))
+        # after_failures: כמה כישלונות קדמו להתחברות — המחקר מזהה לפיו התחברות חשודה
+        ev.append(city("mgmt-01", "LOGIN", actor="admin", user="admin", src_ip=ATTACKER_IP,
+                       result="success", after_failures=5))
         STATE["mgmt-01"]["compromised"] = True
 
     # 10:07 — mgmt-01 משנה תזמון ברמזור ומפרסם "כביש סגור" על השלט
     # (אם הבלימה כבר ניתקה את התוקף — השלב הזה לא קורה)
     if step("takeover", S + 2 * G) and attacker_active():
         tc, vms = STATE["tc-01"], STATE["vms-01"]
+        # mgmt-01 פותח חיבור חדש לרכיבים שהוא עומד לשנות — השלב האמצעי בשרשרת שהמחקר מחפש
+        for dst_ip in ("10.1.0.11", "10.3.0.31"):
+            ev.append(city("mgmt-01", "NETWORK", actor="mgmt-01", src="10.0.0.5", dst=dst_ip,
+                           new_connection="true"))
         ev.append(city("tc-01", "CONFIG_CHANGE", actor="mgmt-01", param="green_sec", old=tc["green_sec"], new=2))
         ev.append(city("vms-01", "CONTENT_CHANGE", actor="mgmt-01", old=vms["msg"], new="ROAD_CLOSED"))
         tc["green_sec"] = 2

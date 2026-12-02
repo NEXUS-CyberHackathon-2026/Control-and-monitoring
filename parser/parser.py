@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 PARSER_PORT = 8002
 ASSETS = json.loads((Path(__file__).parent.parent / "gen" / "assets.json").read_text(encoding="utf-8"))
 COMPONENTS = {a["component_id"] for a in ASSETS}
+IP_TO_COMPONENT = {a["ip"]: a["component_id"] for a in ASSETS}
 
 # מיקום → רכיב (משטרה ו-Waze). מחפשים את המילה בתוך הטקסט, כך ש"צומת הרצל" ו"הרצל" שניהם נתפסים
 LOCATIONS = {"הרצל": "tc-01"}
@@ -57,6 +58,10 @@ def parse_city_system(raw, received_at):
         k, v = p.split("=", 1)
         details[k] = to_value(v)
     actor = details.pop("actor", None)
+    if event_type == "NETWORK" and details.get("dst") in IP_TO_COMPONENT:
+        # dst=10.1.0.11 → dst=tc-01 (המחקר משווה dst לרכיב), ה-IP נשמר ב-dst_ip
+        details["dst_ip"] = details["dst"]
+        details["dst"] = details["dst_component"] = IP_TO_COMPONENT[details["dst_ip"]]
     return time, comp, event_type, actor, details
 
 
